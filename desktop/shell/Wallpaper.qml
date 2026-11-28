@@ -19,8 +19,10 @@ Window {
         source: Sys.wallpaperUrl(Sys.prefs.wallpaper, Sys.prefs.accent)
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
-        sourceSize.width: win.width
-        sourceSize.height: win.height
+        // In real pixels, so scaled (HiDPI) screens stay sharp.
+        sourceSize.width: win.width * Screen.devicePixelRatio
+        sourceSize.height: win.height * Screen.devicePixelRatio
+        smooth: true
         opacity: status === Image.Ready ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: th.slide * 2 } }
     }

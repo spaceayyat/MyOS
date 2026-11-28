@@ -1,0 +1,43 @@
+# Rebuilds the accent wallpapers from assets/wallpapers when they or the script
+# change, and commits the results to the branch.
+name: Wallpapers
+on:
+  workflow_dispatch:
+  push:
+    branches: [vylo]
+    paths:
+      - "assets/wallpapers/*.jpg"
+      - "scripts/import-wallpapers.py"
+      - ".github/workflows/wallpapers.yaml"
+permissions:
+  contents: write
+jobs:
+  upscale:
+    name: Enlarge the pictures
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the tools
+        run: |
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install spandrel==0.4.1 numpy pillow
+      - name: Fetch the Real-ESRGAN model (BSD-3-Clause) and check it
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/model.pth" \
+            https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth
+          echo "4fa0d38905f75ac06eb49a7951b426670021be3018265fd191d2125df9d682f1  $RUNNER_TEMP/model.pth" | sha256sum -c -
+      - name: Make the wallpapers
+        run: python scripts/import-wallpapers.py --model "$RUNNER_TEMP/model.pth"
+      - name: Commit them
+        run: |
+          git config user.name spaceayyat
+          git config user.email azsr2710@gmail.com
+          git add image/config/rootfs/usr/share/wallpapers/vylo
+          git diff --cached --quiet && exit 0
+          git commit -m "Wallpapers: rebuild the accent pictures at 2560x1440"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep $((attempt * 10))
+          done
+          exit 1
