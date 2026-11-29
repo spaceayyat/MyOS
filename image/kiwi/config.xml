@@ -279,6 +279,7 @@
     <!-- Everyday desktop: lock screen, screenshots, clipboard, brightness -->
     <package name="swaylock"/>
     <package name="swayidle"/>
+        <package name="procps-ng"/>
     <package name="grim"/>
     <package name="slurp"/>
     <package name="wl-clipboard"/>

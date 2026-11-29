@@ -88,6 +88,11 @@ public:
     static bool pipEnabledOnDisk();
     Q_INVOKABLE void togglePin(const QString &id);
     Q_INVOKABLE QString wallpaperUrl(const QString &name, const QString &accent) const;
+    // Up to ten of the newest pictures in the user's Pictures folder.
+    Q_INVOKABLE QStringList userPictures() const;
+    Q_INVOKABLE QString fileUrl(const QString &path) const;
+    // An absolute path to a JPEG or PNG file.
+    static bool isPicturePath(const QString &path);
 
     // Validates and saves one preference. Unknown keys / bad values are ignored.
     Q_INVOKABLE void setPref(const QString &key, const QVariant &value);

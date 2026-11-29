@@ -1,0 +1,12 @@
+#!/bin/sh
+# Start, or restart with the current setting, the watcher that locks the screen
+# when idle and before sleep. The live system has no password, so it never locks.
+conf="${XDG_CONFIG_HOME:-$HOME/.config}/vylo/vylo.conf"
+minutes="$(sed -n 's/^lockMinutes=//p' "$conf" 2>/dev/null | tail -n 1)"
+case "$minutes" in 0 | 5 | 10 | 30) ;; *) minutes=10 ;; esac
+command -v swayidle >/dev/null || exit 0
+grep -qw rd.live.image "${VYLO_CMDLINE:-/proc/cmdline}" && exit 0
+set -- -w before-sleep vylo-lock lock vylo-lock
+[ "$minutes" -gt 0 ] && set -- "$@" timeout "$((minutes * 60))" vylo-lock
+pkill -u "$(id -u)" -x swayidle
+exec swayidle "$@"

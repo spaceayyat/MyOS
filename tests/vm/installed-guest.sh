@@ -98,6 +98,7 @@ if [[ "${edition}" == vylo ]]; then
   check session-keyboard bash -c "tr '\0' '\n' </proc/${compositor}/environ | grep -x XKB_DEFAULT_LAYOUT=us"
   # Lock the screen, then unlock it by typing the account's password.
   runuser -u tester -- env "$(session_env WAYLAND_DISPLAY)" "$(session_env XDG_RUNTIME_DIR)" vylo-lock
+  check idle-lock bash -c 'pgrep -u tester -af swayidle | grep -q "timeout 600 vylo-lock"'
   check screen-locks wait_for 30 pgrep -u tester -x swaylock
   sleep 5
   echo "VYLOTEST-REQUEST unlock"

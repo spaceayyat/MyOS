@@ -317,6 +317,7 @@ QVariantMap SystemApi::defaultPrefs()
             {QStringLiteral("reducedMotion"), false},
             {QStringLiteral("pipEnabled"), false},
             {QStringLiteral("welcomeDone"), false},
+            {QStringLiteral("lockMinutes"), 10},
             {QStringLiteral("pipMode"), QStringLiteral("cheerful")},
             {QStringLiteral("showClock"), true},
             {QStringLiteral("showCalendar"), true},
@@ -332,7 +333,12 @@ QVariant SystemApi::normalizePref(const QString &key, const QVariant &value)
     }
     if (key == QLatin1String("wallpaper")) {
         const QString v = value.toString();
-        return wallpaperNames().contains(v) ? QVariant(v) : QVariant();
+        return wallpaperNames().contains(v) || isPicturePath(v) ? QVariant(v) : QVariant();
+    }
+    if (key == QLatin1String("lockMinutes")) { // 0: only before sleep
+        bool ok = false;
+        const int v = value.toInt(&ok);
+        return ok && (v == 0 || v == 5 || v == 10 || v == 30) ? QVariant(v) : QVariant();
     }
     if (key == QLatin1String("greeting")) {
         const QString v = value.toString().simplified();
@@ -456,8 +462,39 @@ void SystemApi::togglePin(const QString &id)
     setPref(QStringLiteral("pins"), pins.join(QLatin1Char(';')));
 }
 
+bool SystemApi::isPicturePath(const QString &path)
+{
+    static const QRegularExpression valid(
+        QStringLiteral("^/[^\\x00-\\x1f]{1,400}\\.(jpe?g|png)$"),
+        QRegularExpression::CaseInsensitiveOption);
+    return valid.match(path).hasMatch();
+}
+
+QStringList SystemApi::userPictures() const
+{
+    const QDir dir(QStandardPaths::writableLocation(QStandardPaths::PicturesLocation));
+    const QFileInfoList files = dir.entryInfoList(
+        {QStringLiteral("*.jpg"), QStringLiteral("*.jpeg"), QStringLiteral("*.png")},
+        QDir::Files | QDir::Readable, QDir::Time);
+    QStringList out;
+    for (const QFileInfo &file : files) {
+        // Very large files would stall the desktop while decoding.
+        if (out.size() < 10 && file.size() <= 40 * 1024 * 1024 && isPicturePath(file.absoluteFilePath()))
+            out.append(file.absoluteFilePath());
+    }
+    return out;
+}
+
+QString SystemApi::fileUrl(const QString &path) const
+{
+    return QUrl::fromLocalFile(path).toString();
+}
+
 QString SystemApi::wallpaperUrl(const QString &name, const QString &accent) const
 {
+    // The user's own picture, for as long as it is still there.
+    if (isPicturePath(name) && QFileInfo(name).isFile())
+        return fileUrl(name);
     QString file = wallpaperNames().contains(name) ? name : wallpaperNames().first();
     // "cosmos" and "orbit-hills" have one picture per accent colour.
     if (file == QLatin1String("cosmos") || file == QLatin1String("orbit-hills"))

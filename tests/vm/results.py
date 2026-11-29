@@ -46,7 +46,8 @@ INSTALLED = frozenset({
 # Extra checks of the installed system, per edition.
 INSTALLED_EXTRA = {
     "vylo": frozenset({"greeter-keyboard", "session-keyboard", "screen-locks",
-                       "screen-unlocks", "account-create"}),
+                       "screen-unlocks", "account-create",
+                       "idle-lock"}),
 }
 
 
