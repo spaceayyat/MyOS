@@ -14,7 +14,8 @@ case "$accent" in
 esac
 picture="/usr/share/wallpapers/vylo/cosmos-$accent.jpg"
 exec swaylock --daemonize --show-failed-attempts --indicator-caps-lock \
-    --show-keyboard-layout --image "$picture" --scaling fill --color 0b1028 \
+    --show-keyboard-layout \
+    --indicator-idle-visible --image "$picture" --scaling fill --color 0b1028 \
     --font Inter --indicator-radius 90 --indicator-thickness 8 \
     --inside-color 0b1028d0 --ring-color "$colour" --key-hl-color ffffff \
     --line-color 00000000 --separator-color 00000000 --text-color eef0ff \
