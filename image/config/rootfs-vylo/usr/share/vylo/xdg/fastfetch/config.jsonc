@@ -10,7 +10,8 @@
   },
   "display": {
     "separator": "  ",
-    "color": { "keys": "38;2;143;160;255", "title": "38;2;74;71;255" }
+    "color": { "keys": "38;2;143;160;255", "title": "38;2;74;71;255" },
+    "percent": { "color": { "green": "38;2;143;160;255" } }
   },
   "modules": [
     "break",
@@ -28,8 +29,6 @@
     { "type": "cpu", "key": "CPU     " },
     { "type": "gpu", "key": "Graphics" },
     { "type": "memory", "key": "Memory  " },
-    { "type": "disk", "key": "Disk    ", "folders": "/" },
-    "break",
-    "colors"
+    { "type": "disk", "key": "Disk    ", "folders": "/" }
   ]
 }

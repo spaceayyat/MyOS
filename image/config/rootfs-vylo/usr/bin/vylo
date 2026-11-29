@@ -102,7 +102,8 @@ def info() -> int:
     os.execvp("fastfetch", [
         "fastfetch", "--config", FETCH_CONFIG,
         "--logo-color-1", main, "--logo-color-2", main,
-        "--color-title", main, "--color-keys", second])
+        "--color-title", main, "--color-keys", second,
+        "--percent-color-green", second])
 
 
 USER_NAME = re.compile(r"[a-z_][a-z0-9_-]{0,30}")
