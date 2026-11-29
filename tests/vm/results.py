@@ -28,7 +28,7 @@ EDITIONS = {
                       "pointer-drawn-by-desktop", "installer-starts",
                       "installer-stays", "vylo-name",
                       "installer-theme",
-                      "terminal-extras"},
+                      "terminal-extras", "pip-ready"},
 }
 
 # Installation test (tests/vm/install_test.py).
@@ -47,7 +47,8 @@ INSTALLED = frozenset({
 INSTALLED_EXTRA = {
     "vylo": frozenset({"greeter-keyboard", "session-keyboard", "screen-locks",
                        "screen-unlocks", "account-create",
-                       "idle-lock"}),
+                       "idle-lock", "pip-installed", "pip-off", "pip-on",
+                       "pip-quits", "pip-removable"}),
 }
 
 

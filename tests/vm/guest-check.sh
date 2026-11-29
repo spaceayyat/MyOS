@@ -141,6 +141,8 @@ elif [[ "${edition}" == vylo ]]; then
   echo "VYLOTEST-FACT policy-agent-files $(rpm -ql lxqt-policykit | grep -E '/(bin|libexec)/' | tr '\n' ' ')"
   echo "VYLOTEST-FACT shell-log $(tail -n5 /home/liveuser/.local/state/vylo/session.log 2>&1 | tr '\n' ' ')"
   check no-firefox eval '! rpm -q firefox'
+  # PIP is installed with the system but nothing of it runs until asked for.
+  check pip-ready eval 'rpm -q vylo-pip && ! pgrep -x vylo-pip && echo "installed and not running"'
 else
   check applications have_commands dolphin konsole kate plasma-discover systemsettings okular gwenview helium firefox
   check default-theme eval '[[ $(as_live kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage) == org.vylo.dark.desktop ]] && echo org.vylo.dark.desktop'
