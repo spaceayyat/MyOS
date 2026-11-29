@@ -80,7 +80,8 @@ class Judge(unittest.TestCase):
 
     def test_install_guests_report_exactly_the_required_checks(self):
         for script, wanted in (("install-guest.sh", results.INSTALL),
-                               ("installed-guest.sh", results.INSTALLED)):
+                               ("installed-guest.sh",
+                                results.INSTALLED.union(*results.INSTALLED_EXTRA.values()))):
             text = (ROOT / "tests/vm" / script).read_text()
             names = {line.split()[1] for line in text.splitlines()
                      if line.lstrip().startswith("check ")
