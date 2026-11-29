@@ -116,7 +116,11 @@ Window {
                             if (value) Sys.launch("vylo-pip")
                         }
                     }
-                    Text { text: "Turn on PIP, the little helper"; anchors.verticalCenter: parent.verticalCenter; font.family: th.fontUi; font.pixelSize: th.textBody; color: th.text }
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
+                        Text { text: "Turn on PIP, the little helper"; font.family: th.fontUi; font.pixelSize: th.textBody; color: th.text }
+                        Text { text: "Opens apps and links, and sets reminders. Optional."; font.family: th.fontUi; font.pixelSize: th.textSmall; color: th.textMuted }
+                    }
                 }
             }
             Text {

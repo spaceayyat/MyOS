@@ -57,9 +57,13 @@ shot() {
   kill "${pid}" 2>/dev/null; wait "${pid}" 2>/dev/null
 }
 mkdir -p "${HOME}/.config/vylo"
-# The installation-media and first-start welcome windows.
+# The installation-media and first-start welcome windows. A stand-in makes PIP
+# look installed, as it is on the image, so its choice is shown.
+printf '#!/bin/sh\n' >/usr/local/bin/vylo-pip
+chmod +x /usr/local/bin/vylo-pip
 shot welcome-live env VYLO_LIVE=1 vylo-shell
 shot welcome vylo-shell
+rm /usr/local/bin/vylo-pip
 printf '[prefs]\nwelcomeDone=true\n' >"${HOME}/.config/vylo/vylo.conf"
 shot desktop vylo-shell
 shot launcher env VYLO_PREVIEW=launcher vylo-shell
