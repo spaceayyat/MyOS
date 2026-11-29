@@ -116,13 +116,12 @@ vylo update              # system packages and Flatpak apps
 
 ![PIP helping](docs/screenshots/vylo-pip.png)
 
-PIP is a small helper that sits in the corner. He is not on the ISO. Install him
-only if you want him:
+PIP is a small helper that sits in the corner. He is installed with VYLO and
+stays off until you want him: turn him on in the setup window shown after
+installing, or later in Settings. While he is off, nothing of him runs.
 
 ```bash
-sudo dnf install ./vylo-pip-*.rpm   # from a "PIP package" run on the Actions tab
-vylo-pip                            # or switch him on in Settings
-sudo dnf remove vylo-pip            # removes him completely
+sudo dnf remove vylo-pip   # removes him completely
 ```
 
 Type things like `open files`, `open github.com`, `search moon phases`,
@@ -130,7 +129,10 @@ Type things like `open files`, `open github.com`, `search moon phases`,
 `note buy tea`, `12 * 7`, `screenshot` or `open downloads`.
 He asks before downloading or shutting down, never runs terminal commands and
 never opens what he downloads. He understands set phrases (it is not an AI). He
-runs as your user and is not sandboxed. The package is not signed yet.
+runs as your user and is not sandboxed. The copy on the ISO is signed with a
+one-time key made during the build, so it can be checked while the image is
+made; there is no PIP update repository, and packages downloaded from the
+Actions tab are signed the same way.
 
 ## Not built yet
 
