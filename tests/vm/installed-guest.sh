@@ -102,6 +102,13 @@ if [[ "${edition}" == vylo ]]; then
   sleep 5
   echo "VYLOTEST-REQUEST unlock"
   check screen-unlocks wait_for 60 bash -c '! pgrep -u tester -x swaylock'
+  if pgrep -u tester -x swaylock >/dev/null; then
+    # Still locked: say what the lock screen and the password check logged.
+    echo "VYLOTEST-FACT unlock-context $(ps -o pid=,label=,stat=,cmd= -C swaylock | cut -c1-160 | tr '\n' ';')"
+    journalctl -b --no-pager -q -o cat 2>/dev/null |
+      grep -iE 'swaylock|unix_chkpwd|pam_unix|pam_faillock|avc:' | tail -n 15 |
+      sed 's/^/VYLOTEST-FACT unlock-log /'
+  fi
   # A new account made the way `vylo user add` makes it can be given a password.
   check account-create bash -c 'useradd --create-home friend && echo "friend:friend0pass1" | chpasswd && [[ $(getent shadow friend | cut -d: -f2) == \$* ]] && userdel -r friend && echo created-and-removed'
 fi
