@@ -58,13 +58,25 @@ The installer carries the VYLO name, mark and colours.
 Each accent colour has its own space wallpaper. See
 [assets/wallpapers](assets/wallpapers/README.md) about their licence.
 
+## Quick settings and the desktop
+
+- Click the right end of the top bar: Wi-Fi, Bluetooth, do not disturb, dark
+  theme, volume, brightness, screenshot, Settings and lock. A switch for
+  hardware the computer does not have says "Not found"
+- Right-click the desktop to change the wallpaper, open the terminal or files,
+  take a screenshot, open Settings or lock
+- Volume and brightness keys show the new level on screen
+- Settings → Wallpaper also offers the JPEG and PNG files in your Pictures folder
+- Settings → Accounts sets how long until the screen locks
+- Settings → Shortcuts lists the keyboard shortcuts
+
 ## Accounts, locking and everyday use
 
 - **Settings → Accounts:** change your password, lock the screen, see saved
   passwords, or add a person
 - **Settings → System:** Wi-Fi, network, sound, Bluetooth, displays, printers,
   software, disks, firewall and system monitor
-- An installed system locks after 10 minutes without input. The live image has
+- An installed system locks after 10 minutes without input (changeable). The live image has
   no password, so it does not lock
 - Included apps: LibreOffice Writer, Calc and Impress, video and music players,
   camera and clocks
@@ -122,8 +134,8 @@ runs as your user and is not sandboxed. The package is not signed yet.
 
 ## Not built yet
 
-Wi-Fi and Bluetooth controls drawn by the desktop itself (Settings opens the
-Network and Bluetooth tools), movable widgets, themes you can export, the connected-star view in
+Joining a Wi-Fi network or pairing a Bluetooth device from the quick panel
+(Settings opens the tools for that), movable widgets, themes you can export, the connected-star view in
 the launcher, Spaces, the Pulse monitor and a first-run guide. Space Grotesk, the planned heading font, is not packaged by Fedora, so
 headings use Inter unless you install it.
 
