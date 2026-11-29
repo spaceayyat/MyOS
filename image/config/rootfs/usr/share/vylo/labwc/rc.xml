@@ -18,11 +18,11 @@
     <keybind key="W-Right"><action name="SnapToEdge" direction="right"/></keybind>
     <keybind key="W-Up"><action name="ToggleMaximize"/></keybind>
     <keybind key="W-q"><action name="Close"/></keybind>
-    <keybind key="XF86MonBrightnessUp"><action name="Execute" command="brightnessctl set 5%+"/></keybind>
-    <keybind key="XF86MonBrightnessDown"><action name="Execute" command="brightnessctl set 5%- --min-value=1"/></keybind>
-    <keybind key="XF86AudioRaiseVolume"><action name="Execute" command="wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+"/></keybind>
-    <keybind key="XF86AudioLowerVolume"><action name="Execute" command="wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"/></keybind>
-    <keybind key="XF86AudioMute"><action name="Execute" command="wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"/></keybind>
+    <keybind key="XF86MonBrightnessUp"><action name="Execute" command="sh -c 'brightnessctl set 5%+; vylo-shell --osd brightness'"/></keybind>
+    <keybind key="XF86MonBrightnessDown"><action name="Execute" command="sh -c 'brightnessctl set 5%- --min-value=1; vylo-shell --osd brightness'"/></keybind>
+    <keybind key="XF86AudioRaiseVolume"><action name="Execute" command="sh -c 'wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+; vylo-shell --osd volume'"/></keybind>
+    <keybind key="XF86AudioLowerVolume"><action name="Execute" command="sh -c 'wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-; vylo-shell --osd volume'"/></keybind>
+    <keybind key="XF86AudioMute"><action name="Execute" command="sh -c 'wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle; vylo-shell --osd volume'"/></keybind>
   </keyboard>
   <mouse><default/></mouse>
   <libinput>

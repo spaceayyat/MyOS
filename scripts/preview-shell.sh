@@ -14,6 +14,11 @@ dnf install -y labwc xorg-x11-server-Xwayland grim wlr-randr dbus-daemon qt6-qtw
 echo "== policy agent files"
 rpm -ql lxqt-policykit | grep -E '/(bin|libexec)/' | tee "${out}/policy-agent.log"
 VYLO_NATIVE=1 "${VYLO_ROOT}/scripts/build-desktop.sh"
+# The quick panel's switches, against stand-in tools (the container has no radios).
+tests_build="$(mktemp -d)"
+cmake -S "${VYLO_ROOT}" -B "${tests_build}" -DVYLO_BUILD_TESTS=ON >"${out}/tests-build.log"
+cmake --build "${tests_build}" --target test_controls >>"${out}/tests-build.log"
+"${tests_build}/desktop/shell/test_controls" | tee "${out}/controls-test.log"
 cp -a "${VYLO_ROOT}/build/stage/usr/." /usr/
 # The login screen reads its wallpaper from the installed location.
 cp -r "${VYLO_ROOT}/image/config/rootfs/usr/share/wallpapers/vylo" /usr/share/wallpapers/
@@ -86,6 +91,16 @@ wait
 mkdir -p "${HOME}/.config/vylo"
 printf '[prefs]\naccent=lilac\nwelcomeDone=true\n' >"${HOME}/.config/vylo/vylo.conf"
 shot lilac vylo-shell
+printf '[prefs]\nwelcomeDone=true\n' >"${HOME}/.config/vylo/vylo.conf"
+shot menu env VYLO_PREVIEW=menu vylo-shell
+# The popup a volume key brings up.
+vylo-shell >"${OUT}/osd-behind.log" 2>&1 &
+behind=$!
+sleep 4
+vylo-shell --osd volume || echo "osd command failed" >>"${OUT}/errors"
+sleep 0.6
+grim "${OUT}/osd.png"
+kill "${behind}"; wait "${behind}" 2>/dev/null
 # Every colour has its own wallpaper.
 for colour in cyan rose amber; do
   printf '[prefs]\naccent=%s\nwelcomeDone=true\n' "${colour}" >"${HOME}/.config/vylo/vylo.conf"
@@ -99,6 +114,11 @@ behind=$!
 sleep 4
 shot accounts vylo-settings --accounts
 shot system vylo-settings --system
+shot shortcuts vylo-settings --shortcuts
+# A picture of the user's own, offered under "Your pictures" and then used.
+mkdir -p "${HOME}/Pictures"
+cp /usr/share/wallpapers/vylo/nebula-drift.jpg "${HOME}/Pictures/My holiday.jpg"
+shot wallpaper-page vylo-settings --wallpaper
 kill "${behind}"; wait "${behind}" 2>/dev/null
 rm "${HOME}/.config/vylo/vylo.conf"
 # The themed terminal showing `vylo info`.
@@ -115,7 +135,7 @@ chmod +x "${work}/shots.sh"
 timeout 300 dbus-run-session labwc -C "${work}/labwc" -S "${work}/shots.sh" >"${out}/labwc.log" 2>&1 || true
 
 status=0
-for name in welcome-live welcome desktop launcher quick-panel settings windows shortcut lilac cyan rose amber accounts system terminal login; do
+for name in welcome-live welcome desktop launcher quick-panel settings windows shortcut lilac cyan rose amber accounts system shortcuts wallpaper-page menu osd terminal login; do
   [[ -s "${out}/${name}.png" ]] || { echo "missing screenshot: ${name}"; status=1; }
 done
 [[ ! -s "${out}/errors" ]] || { cat "${out}/errors"; status=1; }
@@ -123,7 +143,7 @@ echo "== program output"
 tail -n +1 "${out}"/*.log
 # Any QML complaint is a failure.
 if grep -nE 'qrc:/|TypeError|ReferenceError|is not installed|Binding loop' \
-     "${out}"/{welcome-live,welcome,desktop,launcher,quick-panel,settings,windows,lilac,cyan,rose,amber,shell-behind}.log \
+     "${out}"/{welcome-live,welcome,desktop,launcher,quick-panel,settings,windows,lilac,cyan,rose,amber,shell-behind,accounts,system,shortcuts,wallpaper-page,menu,osd-behind,pages-behind}.log \
    || grep -nE 'Main\.qml:[0-9]+' "${out}/login.log"; then
   echo "QML problems found"; status=1
 fi

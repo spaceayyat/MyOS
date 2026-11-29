@@ -9,7 +9,7 @@ Window {
     objectName: "flyout"
     title: "VYLO OS Quick Panel"
     width: 340
-    height: 600
+    height: Math.min(740, Screen.height - 130)
     color: "transparent"
     visible: Shell.flyoutOpen
 
@@ -17,7 +17,52 @@ Window {
 
     Connections {
         target: Shell
-        function onFlyoutOpenChanged() { if (Shell.flyoutOpen) { Sys.refreshVolume(); month.offset = 0 } }
+        function onFlyoutOpenChanged() { if (Shell.flyoutOpen) { Sys.refreshVolume(); Hub.refresh(); month.offset = 0 } }
+    }
+
+    function run(command) { Shell.closeAll(); Sys.launch(command) }
+
+    // A switch with a name. Hardware that is missing says so and cannot be pressed.
+    component Tile: Rectangle {
+        id: tile
+        property string icon
+        property string label
+        property bool available: true
+        property bool active: false
+        signal clicked()
+        width: (parent.width - parent.spacing) / 2; height: 50; radius: 14
+        color: available && active ? th.accent : tileArea.containsMouse && available ? th.hover : th.cardAlt
+        border.width: 1; border.color: th.border
+        opacity: available ? 1 : 0.55
+        Rectangle {
+            x: 10; width: 28; height: 28; radius: 8; color: th.iconTile
+            anchors.verticalCenter: parent.verticalCenter
+            Icon { anchors.centerIn: parent; name: tile.icon }
+        }
+        Column {
+            x: 46; anchors.verticalCenter: parent.verticalCenter
+            Text {
+                text: tile.label
+                font.family: th.fontUi; font.pixelSize: 12; font.weight: Font.DemiBold
+                color: tile.available && tile.active ? th.accentText : th.text
+            }
+            Text {
+                text: !tile.available ? "Not found" : tile.active ? "On" : "Off"
+                font.family: th.fontUi; font.pixelSize: th.textSmall
+                color: tile.available && tile.active ? th.accentText : th.textMuted
+            }
+        }
+        MouseArea { id: tileArea; anchors.fill: parent; hoverEnabled: true; enabled: tile.available; onClicked: tile.clicked() }
+    }
+    component RoundButton: Rectangle {
+        id: round
+        property string icon
+        signal clicked()
+        width: 32; height: 32; radius: 16
+        color: roundArea.containsMouse ? th.hover : th.iconTile
+        border.width: 1; border.color: th.border
+        Icon { anchors.centerIn: parent; name: round.icon; size: 16 }
+        MouseArea { id: roundArea; anchors.fill: parent; hoverEnabled: true; onClicked: round.clicked() }
     }
 
     Card {
@@ -29,6 +74,30 @@ Window {
             id: top
             width: parent.width
             spacing: 12
+            Grid {
+                columns: 2; spacing: 8
+                width: parent.width
+                Tile {
+                    icon: "wifi"; label: "Wi-Fi"
+                    available: Hub.wifiAvailable; active: Hub.wifiOn
+                    onClicked: Hub.setWifi(!Hub.wifiOn)
+                }
+                Tile {
+                    icon: "bluetooth"; label: "Bluetooth"
+                    available: Hub.bluetoothAvailable; active: Hub.bluetoothOn
+                    onClicked: Hub.setBluetooth(!Hub.bluetoothOn)
+                }
+                Tile {
+                    icon: "bell"; label: "Do not disturb"
+                    active: Notices.quiet
+                    onClicked: Notices.quiet = !Notices.quiet
+                }
+                Tile {
+                    icon: "moon"; label: "Dark theme"
+                    active: Sys.theme === "dark"
+                    onClicked: Sys.theme = Sys.theme === "dark" ? "light" : "dark"
+                }
+            }
             Row {
                 width: parent.width
                 spacing: 10
@@ -59,10 +128,45 @@ Window {
                     font.family: th.fontUi; font.pixelSize: th.textBody; color: th.textMuted
                 }
             }
-            Text {
-                text: ({ wired: "Wired network", wifi: "Wi-Fi connected", offline: "Not connected" })[Sys.networkState]
-                      + (Sys.batteryPercent >= 0 ? "   ·   Battery " + Sys.batteryPercent + "%" : "")
-                font.family: th.fontUi; font.pixelSize: 12; color: th.textMuted
+            Row {
+                visible: Hub.brightness >= 0
+                width: parent.width
+                spacing: 10
+                Rectangle {
+                    width: 32; height: 32; radius: th.radiusSmall; color: th.iconTile
+                    Icon { anchors.centerIn: parent; name: "brightness" }
+                }
+                Slider {
+                    id: light
+                    width: parent.width - 90; height: 32
+                    from: 1; to: 100; stepSize: 1
+                    value: Hub.brightness
+                    onMoved: Hub.setBrightness(value)
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: Math.round(light.value) + "%"
+                    font.family: th.fontMono; font.pixelSize: th.textSmall; color: th.text
+                }
+            }
+            Row {
+                width: parent.width
+                spacing: 8
+                Text {
+                    width: parent.width - actions.width - 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    elide: Text.ElideRight
+                    text: ({ wired: "Wired network", wifi: "Wi-Fi connected", offline: "Not connected" })[Sys.networkState]
+                          + (Sys.batteryPercent >= 0 ? "   ·   Battery " + Sys.batteryPercent + "%" : "")
+                    font.family: th.fontUi; font.pixelSize: 12; color: th.textMuted
+                }
+                Row {
+                    id: actions
+                    spacing: 6
+                    RoundButton { icon: "camera"; onClicked: win.run("sh -c \"sleep 0.4; vylo-screenshot\"") }
+                    RoundButton { icon: "settings"; onClicked: win.run("vylo-settings") }
+                    RoundButton { icon: "lock"; visible: !Sys.live; onClicked: win.run("vylo-lock") }
+                }
             }
             Rectangle { width: parent.width; height: 1; color: th.border }
             Item {
@@ -81,12 +185,6 @@ Window {
                         font.family: th.fontUi; font.pixelSize: 12; color: th.textMuted
                         MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: Notices.clearAll() }
                     }
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "Do not disturb"
-                        font.family: th.fontUi; font.pixelSize: 12; color: th.textMuted
-                    }
-                    Toggle { theme: th; checked: Notices.quiet; onToggled: function (value) { Notices.quiet = value } }
                 }
             }
         }
