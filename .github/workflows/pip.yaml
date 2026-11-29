@@ -14,6 +14,8 @@ on:
       - "packaging/**"
       - "CMakeLists.txt"
       - "scripts/test-pip.sh"
+      - "scripts/build-pip.sh"
+      - "image/config/rootfs-vylo/usr/libexec/vylo/install-pip"
       - ".github/workflows/pip.yaml"
 
 permissions:

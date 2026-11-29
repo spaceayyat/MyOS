@@ -83,7 +83,8 @@ for f in desktop/pip/{CMakeLists.txt,main.cpp,controller.cpp,pipbrain.cpp,downlo
 done
 grep -q 'VYLO_BUILD_PIP "Build the optional PIP helper" OFF' "${root}/CMakeLists.txt" && ok "PIP is not part of the desktop build" || bad "PIP is built by default"
 grep -q '{QStringLiteral("pipEnabled"), false}' "${root}/shared/system-api/systemapi.cpp" && ok "PIP is off by default" || bad "PIP is on by default"
-! grep -qE '<package name="vylo-pip"' "${root}/image/kiwi/config.xml" && ok "the ISO does not include PIP" || bad "the ISO includes PIP"
+grep -q '^ *\/usr/libexec/vylo/install-pip /usr/share/vylo-build$' "${root}/image/kiwi/config.sh" && ok "the VYLO image installs PIP" || bad "the VYLO image does not install PIP"
+grep -q "_pkgverify_level all" "${root}/image/config/rootfs-vylo/usr/libexec/vylo/install-pip" && ! grep -rqE -- '--nosignature|--nodigest|--nogpgcheck' "${root}/image" "${root}/scripts" && ok "PIP is installed with signature checks" || bad "PIP skips signature checks"
 ! grep -rqE '"(sh|bash)"|std::system|(^|[^?:a-z_])system\([^?]|\bpopen\(' "${root}/desktop/pip" && ok "PIP never calls a shell" || bad "PIP calls a shell"
 [[ -s "${root}/desktop/shell/Welcome.qml" ]] && grep -q 'Sys.launch("liveinst")' "${root}/desktop/shell/Welcome.qml" && ok "welcome window offers installation" || bad "welcome window missing"
 grep -q 'WLR_NO_HARDWARE_CURSORS=1' "${root}/image/config/rootfs/usr/bin/vylo-session" && ok "VM pointer fix present" || bad "VM pointer fix missing"

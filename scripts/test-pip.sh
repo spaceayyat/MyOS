@@ -23,13 +23,18 @@ VYLO_NETWORK_TEST=1 "${work}/tests/desktop/pip/pip-test"
 cmake --install "${work}/tests" >/dev/null   # desktop too, for the screenshots
 
 info "Package"
-mkdir -p "${work}/rpm/SOURCES"
-tar -czf "${work}/rpm/SOURCES/vylo-0.4.0.tar.gz" -C "${VYLO_ROOT}" --transform 's,^\.,vylo-0.4.0,' \
-  --exclude=./.git --exclude=./build --exclude=./output .
-rpmbuild --define "_topdir ${work}/rpm" -bb "${VYLO_ROOT}/packaging/vylo-pip.spec"
+"${VYLO_ROOT}/scripts/build-pip.sh" "${work}/pkg"
 rm /usr/bin/vylo-pip
-dnf install -y "${work}"/rpm/RPMS/*/vylo-pip-*.rpm
-cp "${work}"/rpm/RPMS/*/vylo-pip-*.rpm "${out}/"
+install_pip="${VYLO_ROOT}/image/config/rootfs-vylo/usr/libexec/vylo/install-pip"
+# An unsigned copy must be refused.
+mkdir "${work}/unsigned"
+cp "${work}"/pkg/* "${work}/unsigned/"
+rpmsign --delsign "${work}"/unsigned/vylo-pip-*.rpm
+if sh "${install_pip}" "${work}/unsigned"; then die "an unsigned package was installed"; fi
+keys_before="$(rpm -qa 'gpg-pubkey*' | sort)"
+sh "${install_pip}" "${work}/pkg"
+[[ "$(rpm -qa 'gpg-pubkey*' | sort)" == "${keys_before}" ]] || die "the build key was left behind"
+cp "${work}"/pkg/vylo-pip-*.rpm "${out}/"
 rpm -ql vylo-pip
 
 info "Switched off by default: started at sign-in it must leave at once"

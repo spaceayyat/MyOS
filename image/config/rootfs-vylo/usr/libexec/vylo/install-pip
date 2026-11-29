@@ -1,0 +1,17 @@
+#!/bin/sh
+# Used once, while the image is built: install the PIP package made by
+# scripts/build-pip.sh, but only if its signature verifies. The public key is
+# removed again afterwards.
+# Usage: install-pip DIR    (DIR holds vylo-pip-*.rpm and pip-signing.pub)
+set -eu
+dir="${1:?usage: install-pip DIR}"
+keys() { rpm -qa 'gpg-pubkey*' | sort; }
+before="$(keys)"
+rpmkeys --import "$dir/pip-signing.pub"
+status=0
+# "all": a signature and a digest must both be present and correct.
+rpm --define '_pkgverify_level all' -i "$dir"/vylo-pip-*.rpm || status=$?
+for key in $(keys); do
+    printf '%s\n' "$before" | grep -qxF "$key" || rpm -e "$key"
+done
+exit "$status"

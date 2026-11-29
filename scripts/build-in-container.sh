@@ -22,5 +22,6 @@ commit="$(git -C "${VYLO_ROOT}" rev-parse HEAD 2>/dev/null || echo unknown)"
   bash -euxo pipefail -c '
     dnf install -y kiwi kiwi-systemdeps distribution-gpg-keys
     VYLO_NATIVE=1 scripts/build-desktop.sh
+    if [ "${VYLO_EDITION}" = vylo ]; then scripts/build-pip.sh build/pip; fi
     scripts/build-iso.sh
   '
