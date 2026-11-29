@@ -1,0 +1,37 @@
+#!/bin/sh
+# Prints, as "export" lines, the keyboard layout chosen for this computer (by the
+# installer, or `vylo keyboard`). The desktop and the login screen use it, so a
+# password types the same everywhere. VYLO_ETC is for the tests.
+etc="${VYLO_ETC:-/etc}"
+
+setting() { # setting <vconsole.conf key> <xorg option>
+    value=""
+    if [ -r "$etc/vconsole.conf" ]; then
+        value="$(sed -n "s/^$1=//p" "$etc/vconsole.conf" | tail -n 1 | tr -d "\"'")"
+    fi
+    if [ -z "$value" ] && [ -r "$etc/X11/xorg.conf.d/00-keyboard.conf" ]; then
+        value="$(sed -n "s/^[[:space:]]*Option[[:space:]]*\"$2\"[[:space:]]*\"\([^\"]*\)\".*/\1/p" \
+            "$etc/X11/xorg.conf.d/00-keyboard.conf" | tail -n 1)"
+    fi
+    # Only the characters keyboard settings are made of.
+    case "$value" in *[!A-Za-z0-9_,:+\(\)-]*) value="" ;; esac
+    printf '%s' "$value"
+}
+
+layout="$(setting XKBLAYOUT XkbLayout)"
+[ -n "$layout" ] || exit 0
+model="$(setting XKBMODEL XkbModel)"
+variant="$(setting XKBVARIANT XkbVariant)"
+options="$(setting XKBOPTIONS XkbOptions)"
+# With several layouts there must be a way to switch between them.
+case "$layout" in
+    *,*) case "$options" in
+             *grp:*) ;;
+             *) options="${options:+$options,}grp:alt_shift_toggle" ;;
+         esac ;;
+esac
+printf "export XKB_DEFAULT_LAYOUT='%s'\n" "$layout"
+[ -n "$model" ] && printf "export XKB_DEFAULT_MODEL='%s'\n" "$model"
+[ -n "$variant" ] && printf "export XKB_DEFAULT_VARIANT='%s'\n" "$variant"
+[ -n "$options" ] && printf "export XKB_DEFAULT_OPTIONS='%s'\n" "$options"
+exit 0

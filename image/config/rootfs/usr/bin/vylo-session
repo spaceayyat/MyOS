@@ -8,6 +8,11 @@ export XDG_CONFIG_DIRS="/usr/share/vylo/xdg:${XDG_CONFIG_DIRS:-/etc/xdg}"
 # Lets the compositor start in virtual machines without 3D acceleration.
 export WLR_RENDERER_ALLOW_SOFTWARE=1
 
+# The keyboard layout chosen at installation, so passwords type as expected.
+if [ -z "${XKB_DEFAULT_LAYOUT:-}" ] && [ -x /usr/libexec/vylo/keyboard-env ]; then
+    eval "$(/usr/libexec/vylo/keyboard-env)"
+fi
+
 log_dir="${XDG_STATE_HOME:-$HOME/.local/state}/vylo"
 mkdir -p "$log_dir"
 log="$log_dir/session.log"

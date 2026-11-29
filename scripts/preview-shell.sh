@@ -92,6 +92,15 @@ for colour in cyan rose amber; do
   shot "${colour}" vylo-shell
 done
 rm "${HOME}/.config/vylo/vylo.conf"
+# The Accounts and System pages of Settings.
+printf '[prefs]\nwelcomeDone=true\n' >"${HOME}/.config/vylo/vylo.conf"
+vylo-shell >"${OUT}/pages-behind.log" 2>&1 &
+behind=$!
+sleep 4
+shot accounts vylo-settings --accounts
+shot system vylo-settings --system
+kill "${behind}"; wait "${behind}" 2>/dev/null
+rm "${HOME}/.config/vylo/vylo.conf"
 # The themed terminal showing `vylo info`.
 printf '[prefs]\nwelcomeDone=true\n' >"${HOME}/.config/vylo/vylo.conf"
 vylo-shell >"${OUT}/terminal-behind.log" 2>&1 &
@@ -106,7 +115,7 @@ chmod +x "${work}/shots.sh"
 timeout 300 dbus-run-session labwc -C "${work}/labwc" -S "${work}/shots.sh" >"${out}/labwc.log" 2>&1 || true
 
 status=0
-for name in welcome-live welcome desktop launcher quick-panel settings windows shortcut lilac cyan rose amber terminal login; do
+for name in welcome-live welcome desktop launcher quick-panel settings windows shortcut lilac cyan rose amber accounts system terminal login; do
   [[ -s "${out}/${name}.png" ]] || { echo "missing screenshot: ${name}"; status=1; }
 done
 [[ ! -s "${out}/errors" ]] || { cat "${out}/errors"; status=1; }

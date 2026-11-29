@@ -34,7 +34,9 @@ case "${kiwi_profiles:-}" in
             gtk-update-icon-cache --force /usr/share/icons/hicolor
         fi
         chmod 0755 /usr/libexec/vylo/live-setup /usr/libexec/vylo/installer-theme \
-            /usr/libexec/vylo/os-name /usr/bin/vylo
+            /usr/libexec/vylo/os-name /usr/bin/vylo \
+            /usr/libexec/vylo/greeter-compositor /usr/libexec/vylo/keyboard-env \
+            /usr/bin/vylo-lock /usr/bin/vylo-screenshot
         # The installer and the system carry VYLO's name and look.
         /usr/libexec/vylo/os-name
         /usr/libexec/vylo/installer-theme

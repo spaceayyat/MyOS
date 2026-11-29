@@ -79,7 +79,7 @@ public:
     Q_INVOKABLE void setVolume(int percent);
     Q_INVOKABLE void toggleMute();
     Q_INVOKABLE void refreshVolume();
-    // action: poweroff, reboot, suspend or logout. Anything else is refused.
+    // action: lock, poweroff, reboot, suspend or logout. Anything else is refused.
     Q_INVOKABLE bool power(const QString &action);
     Q_INVOKABLE bool isPinned(const QString &id) const;
     // Whether the optional PIP helper package is installed.

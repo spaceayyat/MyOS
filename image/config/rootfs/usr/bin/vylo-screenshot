@@ -1,0 +1,14 @@
+#!/bin/sh
+# Save a picture of the screen (or, with "area", of a part you drag over) to
+# Pictures/Screenshots and copy it to the clipboard.
+folder="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")/Screenshots"
+mkdir -p "$folder" || exit 1
+file="$folder/Screenshot $(date '+%Y-%m-%d %H-%M-%S').png"
+if [ "${1:-}" = area ]; then
+    region="$(slurp)" || exit 0   # cancelled with Escape
+    grim -g "$region" "$file" || exit 1
+else
+    grim "$file" || exit 1
+fi
+command -v wl-copy >/dev/null && wl-copy --type image/png <"$file"
+notify-send -a VYLO -i "$file" "Screenshot saved" "$file"

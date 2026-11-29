@@ -28,6 +28,11 @@ check "wallpaper can be changed" "${vylo}" wallpaper deep-void
 check "theme can be changed" "${vylo}" theme dark
 check "new values are saved" bash -c "grep -qx accent=rose '${conf}' && grep -qx wallpaper=deep-void '${conf}' && grep -qx theme=dark '${conf}'"
 check "other settings are kept" bash -c "grep -qx welcomeDone=true '${conf}' && grep -qx 'pinned=helium, foot' '${conf}'"
+check "people can be listed" "${vylo}" user list
+check "a bad user name is refused" refuses "${vylo}" user add 'Bad Name'
+check "an option cannot pose as a name" refuses "${vylo}" user add --help
+check "your own account is not removed" refuses "${vylo}" user remove "$(id -un)"
+check "a bad keyboard layout is refused" refuses "${vylo}" keyboard '../fr'
 check "an unknown command fails" refuses "${vylo}" explode
 
 check "colours match the desktop" python3 -I - <<'PY'

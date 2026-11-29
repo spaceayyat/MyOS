@@ -92,7 +92,7 @@ Window {
         y: 2
         font.family: th.fontUi; font.pixelSize: th.textSmall; font.weight: Font.DemiBold
         color: th.cosmicWhite
-        style: Text.Outline; styleColor: "#cc100B25"
+        style: Text.Outline; styleColor: Qt.alpha(th.voidBlack, 0.8)
     }
 
     Rectangle {

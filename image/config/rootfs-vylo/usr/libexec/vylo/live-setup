@@ -6,6 +6,9 @@ cat > /etc/sddm.conf.d/20-vylo-live.conf <<'CONF'
 [Autologin]
 User=liveuser
 Session=vylo.desktop
+# The live user has no password: signing out must lead back in, not to a
+# login screen that cannot be passed.
+Relogin=true
 CONF
 
 mkdir -p /usr/local/share/applications

@@ -36,7 +36,7 @@ Window {
         height: 44; radius: 22
         color: primary ? th.accent : (area.containsMouse ? th.hover : th.cardAlt)
         border.width: activeFocus ? 2 : 1
-        border.color: activeFocus ? th.cyan : th.border
+        border.color: activeFocus ? th.highlight : th.border
         activeFocusOnTab: true
         Keys.onReturnPressed: clicked()
         Keys.onEnterPressed: clicked()
@@ -122,7 +122,7 @@ Window {
             Text {
                 visible: win.problem !== ""
                 text: win.problem
-                font.family: th.fontUi; font.pixelSize: th.textBody; color: th.cyan
+                font.family: th.fontUi; font.pixelSize: th.textBody; color: th.highlight
             }
         }
 

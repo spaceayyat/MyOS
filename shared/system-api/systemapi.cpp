@@ -596,6 +596,8 @@ QStringList SystemApi::powerCommand(const QString &action)
     if (action == QLatin1String("poweroff") || action == QLatin1String("reboot")
         || action == QLatin1String("suspend"))
         return {QStringLiteral("systemctl"), action};
+    if (action == QLatin1String("lock"))
+        return {QStringLiteral("vylo-lock")};
     if (action == QLatin1String("logout"))
         return {QStringLiteral("labwc"), QStringLiteral("--exit")};
     return {};

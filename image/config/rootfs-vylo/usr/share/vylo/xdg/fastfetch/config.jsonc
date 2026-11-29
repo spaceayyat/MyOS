@@ -5,12 +5,12 @@
   "logo": {
     "type": "file",
     "source": "/usr/share/vylo/fastfetch/logo.txt",
-    "color": { "1": "38;2;74;71;255", "2": "38;2;194;120;255" },
+    "color": { "1": "38;2;74;71;255", "2": "38;2;74;71;255" },
     "padding": { "top": 1, "left": 2, "right": 4 }
   },
   "display": {
     "separator": "  ",
-    "color": { "keys": "38;2;194;120;255", "title": "38;2;74;71;255" }
+    "color": { "keys": "38;2;143;160;255", "title": "38;2;74;71;255" }
   },
   "modules": [
     "break",
