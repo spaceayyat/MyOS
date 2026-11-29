@@ -14,6 +14,8 @@ require_cmd "${engine}" "Install Docker or Podman."
 
 commit="$(git -C "${VYLO_ROOT}" rev-parse HEAD 2>/dev/null || echo unknown)"
 
+# The single-quoted script is expanded inside the container, not here.
+# shellcheck disable=SC2016
 "${engine}" run --rm --privileged \
   -e "VYLO_COMMIT=${commit}" -e "VYLO_REF=${VYLO_REF:-}" -e "VYLO_EDITION=${VYLO_EDITION:-gnome}" \
   -v /dev:/dev \
