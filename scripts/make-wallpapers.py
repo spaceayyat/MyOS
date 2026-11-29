@@ -449,6 +449,29 @@ WALLPAPERS = {**{f"orbit-hills-{name}": (lambda rng, c=colour: orbit_hills(rng, 
               "observatory-isles": observatory_isles, "nebula-drift": nebula_drift, "deep-void": deep_void}
 
 
+# Scenes that belong to the default theme, which is blue.
+BLUE_SCENES = {"orbit-hills-indigo", "observatory-isles", "nebula-drift", "deep-void"}
+
+
+def blue(img):
+    """Move violet, purple and pink hues to blue; lamp light stays warm.
+
+    Works in floating point and without a jump at the lower edge, so soft
+    clouds do not break into patches.
+    """
+    rgb = np.asarray(img, np.float32)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    top, low = rgb.max(-1), rgb.min(-1)
+    span = np.where(top > low, top - low, 1)
+    h = np.select([top == r, top == g], [(g - b) / span % 6, (b - r) / span + 2], (r - g) / span + 4) * 60
+    cool = (h > 210) & (h < 345) & (top > low)
+    moved = 210 + (h - 210) * (18 / 135)  # 210..345 degrees becomes 210..228
+    h = np.where(cool, moved, h)
+    chroma = top - low
+    out = [top - chroma * np.clip(np.minimum((n + h / 60) % 6, 4 - (n + h / 60) % 6), 0, 1) for n in (5, 3, 1)]
+    return to_image(np.round(np.stack(out, -1)))
+
+
 def main(names):
     OUT.mkdir(parents=True, exist_ok=True)
     for name, render in WALLPAPERS.items():
@@ -456,7 +479,10 @@ def main(names):
             continue
         # One scene keeps the same shapes in every colour.
         seed = {"nebula-drift": 30, "deep-void": 31}.get(name, 11 if name.startswith("orbit-hills") else 29)
-        render(np.random.default_rng(seed)).save(OUT / f"{name}.jpg", quality=90, optimize=True)
+        picture = render(np.random.default_rng(seed))
+        if name in BLUE_SCENES:
+            picture = blue(picture)
+        picture.save(OUT / f"{name}.jpg", quality=92, optimize=True)
         print("wrote", OUT / f"{name}.jpg")
 
 
