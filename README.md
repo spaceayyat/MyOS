@@ -58,6 +58,32 @@ The installer carries the VYLO name, mark and colours.
 Each accent colour has its own space wallpaper. See
 [assets/wallpapers](assets/wallpapers/README.md) about their licence.
 
+## Accounts, locking and everyday use
+
+- **Settings → Accounts:** change your password, lock the screen, see saved
+  passwords, or add a person
+- **Settings → System:** Wi-Fi, network, sound, Bluetooth, displays, printers,
+  software, disks, firewall and system monitor
+- An installed system locks after 10 minutes without input. The live image has
+  no password, so it does not lock
+- Included apps: LibreOffice Writer, Calc and Impress, video and music players,
+  camera and clocks
+
+| Shortcut | Does |
+| --- | --- |
+| `Super` + `Space` | Launcher |
+| `Super` + `Enter` | Terminal |
+| `Super` + `E` | Files |
+| `Super` + `I` | Settings |
+| `Super` + `L` | Lock the screen |
+| `Super` + `Left` / `Right` / `Up` | Snap left, snap right, maximise |
+| `Super` + `Q` | Close the window |
+| `Print` / `Shift` + `Print` | Screenshot of the screen or an area |
+
+| Accounts | System |
+| --- | --- |
+| ![Accounts](docs/screenshots/vylo-accounts.png) | ![System](docs/screenshots/vylo-system.png) |
+
 ## Terminal
 
 The VYLO terminal has its own colours and prompt, and `fastfetch` shows the VYLO
@@ -68,6 +94,9 @@ vylo info                # about this computer
 vylo accent rose         # indigo, lilac, cyan, rose or amber
 vylo wallpaper deep-void
 vylo theme light
+vylo password            # change your password
+vylo user add sam        # add a person (--admin lets them use sudo)
+vylo keyboard fr         # keyboard layout
 vylo update              # system packages and Flatpak apps
 ```
 
@@ -93,8 +122,8 @@ runs as your user and is not sandboxed. The package is not signed yet.
 
 ## Not built yet
 
-Wi-Fi and Bluetooth controls in the desktop (the Network and Bluetooth apps are
-included), movable widgets, themes you can export, the connected-star view in
+Wi-Fi and Bluetooth controls drawn by the desktop itself (Settings opens the
+Network and Bluetooth tools), movable widgets, themes you can export, the connected-star view in
 the launcher, Spaces, the Pulse monitor and a first-run guide. Space Grotesk, the planned heading font, is not packaged by Fedora, so
 headings use Inter unless you install it.
 
