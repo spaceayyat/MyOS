@@ -124,7 +124,7 @@ if [[ "${edition}" == vylo ]]; then
       QT_QPA_PLATFORM=wayland "$@"
   }
   # Saves the switch the way Settings does: by replacing the config file.
-  pip_switch() {
+  pref_set() { # pref_set <key> <value>
     as_tester python3 -c 'import configparser, os, pathlib, sys
 path = pathlib.Path.home() / ".config/vylo/vylo.conf"
 path.parent.mkdir(parents=True, exist_ok=True)
@@ -133,20 +133,31 @@ conf.optionxform = str
 conf.read(path)
 if not conf.has_section("prefs"):
     conf.add_section("prefs")
-conf.set("prefs", "pipEnabled", sys.argv[1])
+conf.set("prefs", sys.argv[1], sys.argv[2])
 with open(f"{path}.new", "w") as out:
     conf.write(out, space_around_delimiters=False)
-os.replace(f"{path}.new", path)' "$1"
+os.replace(f"{path}.new", path)' "$1" "$2"
   }
   check pip-installed rpm -q vylo-pip
   check pip-off bash -c '! pgrep -x vylo-pip && echo "not running"'
-  pip_switch true
+  pref_set pipEnabled true
   as_tester vylo-pip --autostart >/dev/null 2>&1 &
   sleep 10
   check pip-on pgrep -u tester -x vylo-pip
-  pip_switch false
+  pref_set pipEnabled false
   check pip-quits wait_for 30 bash -c '! pgrep -x vylo-pip'
   check pip-removable bash -c 'dnf -y remove vylo-pip && ! command -v vylo-pip && rpm -q layer-shell-qt grim libnotify xdg-utils'
+  # Night light: the helper starts the colour filter when switched on, and
+  # stops it again. (The VM's virtual display may not accept colour changes;
+  # the check says what happened rather than guessing.)
+  check night-light-packaged rpm -q wlsunset
+  pref_set nightLight true
+  as_tester vylo-nightlight >/dev/null 2>&1 &
+  sleep 8
+  check night-light-on pgrep -u tester -x wlsunset
+  pref_set nightLight false
+  as_tester vylo-nightlight >/dev/null 2>&1
+  check night-light-off bash -c '! pgrep -u tester -x wlsunset'
 fi
 echo persisted > "${marker}"; sync
 echo "VYLOTEST-REBOOT"

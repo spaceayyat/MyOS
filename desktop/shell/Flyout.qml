@@ -93,6 +93,11 @@ Window {
                     onClicked: Notices.quiet = !Notices.quiet
                 }
                 Tile {
+                    icon: "brightness"; label: "Night light"
+                    active: Sys.prefs.nightLight === true
+                    onClicked: { Sys.setPref("nightLight", !active); Sys.launch("vylo-nightlight") }
+                }
+                Tile {
                     icon: "moon"; label: "Dark theme"
                     active: Sys.theme === "dark"
                     onClicked: Sys.theme = Sys.theme === "dark" ? "light" : "dark"

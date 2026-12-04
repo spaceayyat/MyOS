@@ -19,6 +19,7 @@ VYLO edition with its own Qt 6 / QML desktop, on the `vylo` branch.
   offered in the first-start window.
 - Everyday apps: LibreOffice, media players, camera, clocks, printer, firewall
   and disk tools.
+- Night light in the quick settings (wlsunset, 19:30 to 07:00).
 - Tests: VM checks for keyboard, lock and unlock, account creation, PIP.
 - Known: the lock screen failed to unlock in 1 of 10 VM runs (cause unknown);
   the graphical installer and real hardware are untested.

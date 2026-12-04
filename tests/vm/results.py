@@ -48,7 +48,8 @@ INSTALLED_EXTRA = {
     "vylo": frozenset({"greeter-keyboard", "session-keyboard", "screen-locks",
                        "screen-unlocks", "account-create",
                        "idle-lock", "pip-installed", "pip-off", "pip-on",
-                       "pip-quits", "pip-removable"}),
+                       "pip-quits", "pip-removable", "night-light-packaged",
+                       "night-light-on", "night-light-off"}),
 }
 
 

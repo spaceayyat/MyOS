@@ -60,8 +60,8 @@ Each accent colour has its own space wallpaper. See
 
 ## Quick settings and the desktop
 
-- Click the right end of the top bar: Wi-Fi, Bluetooth, do not disturb, dark
-  theme, volume, brightness, screenshot, Settings and lock. A switch for
+- Click the right end of the top bar: Wi-Fi, Bluetooth, do not disturb, night
+  light (warmer colours from 19:30 to 07:00), dark theme, volume, brightness, screenshot, Settings and lock. A switch for
   hardware the computer does not have says "Not found"
 - Right-click the desktop to change the wallpaper, open the terminal or files,
   take a screenshot, open Settings or lock
@@ -137,7 +137,7 @@ Actions tab are signed the same way.
 ## Not built yet
 
 Joining a Wi-Fi network or pairing a Bluetooth device from the quick panel
-(Settings opens the tools for that), movable widgets, themes you can export, the connected-star view in
+(Settings opens the tools for that), night light times you can change, movable widgets, themes you can export, the connected-star view in
 the launcher, Spaces, the Pulse monitor and a first-run guide. Space Grotesk, the planned heading font, is not packaged by Fedora, so
 headings use Inter unless you install it.
 

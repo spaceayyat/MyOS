@@ -1,0 +1,11 @@
+#!/bin/sh
+# Make the screen warmer in the evening, or stop doing so, following the
+# "nightLight" switch in the VYLO settings. Safe to run again at any time.
+conf="${XDG_CONFIG_HOME:-$HOME/.config}/vylo/vylo.conf"
+on="$(sed -n 's/^nightLight=//p' "$conf" 2>/dev/null | tail -n 1)"
+pkill -u "$(id -u)" -x wlsunset
+[ "$on" = true ] || exit 0
+command -v wlsunset >/dev/null || { notify-send -a VYLO "Night light" "wlsunset is not installed."; exit 1; }
+# Warm (3800 K) from 19:30 to 07:00, normal (6500 K) in between, eased over
+# an hour by wlsunset itself.
+exec wlsunset -t 3800 -T 6500 -S 07:00 -s 19:30 -d 3600

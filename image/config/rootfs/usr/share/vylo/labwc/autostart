@@ -10,3 +10,5 @@ vylo-shell &
 command -v vylo-pip >/dev/null && vylo-pip --autostart &
 # Lock when idle and before sleep (installed systems only).
 vylo-idle &
+# Warm screen colours in the evening, if switched on in the quick settings.
+vylo-nightlight &
