@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Window
+import "quick.js" as Quick
 
 // Constellation, standard mode: search, categories, an application grid and
 // power actions. It only starts programs listed in installed .desktop files,
@@ -43,13 +44,29 @@ Window {
         })
     }
 
+    // Quick answers: a sum or unit conversion, and settings the words match.
+    readonly property string quickAnswer: Quick.answer(search.text)
+    readonly property var quickActions: Quick.actions(search.text)
+    function runAction(key) {
+        var part = key.split(":")
+        switch (part[0]) {
+        case "theme": Sys.theme = part[1]; break
+        case "nightlight": Sys.setPref("nightLight", Sys.prefs.nightLight !== true); Sys.launch("vylo-nightlight"); break
+        case "keepawake": Sys.setPref("keepAwake", Sys.prefs.keepAwake !== true); Sys.launch("vylo-idle"); break
+        case "corners": Sys.setPref("corners", part[1]); break
+        case "accent": Sys.setPref("accent", part[1]); break
+        case "lock": Shell.closeAll(); Sys.power("lock"); return
+        }
+        search.text = ""
+    }
+
     function run(app) { Sys.launch(app.exec); Shell.closeAll() }
 
     Connections {
         target: Shell
         function onLauncherOpenChanged() {
             if (Shell.launcherOpen) {
-                search.text = ""
+                search.text = Shell.previewQuery
                 win.group = 0
                 win.armed = ""
                 grid.currentIndex = 0
@@ -58,6 +75,7 @@ Window {
             }
         }
     }
+    Component.onCompleted: if (Shell.previewQuery !== "") search.text = Shell.previewQuery
     Timer { id: disarm; interval: 3000; onTriggered: win.armed = "" }
 
     Rectangle {
@@ -83,7 +101,7 @@ Window {
             y: 12
             width: 300; height: 36
             leftPadding: 14
-            placeholderText: "Search applications"
+            placeholderText: "Search, calculate, or change a setting"
             placeholderTextColor: th.textMuted
             color: th.text
             font.family: th.fontUi; font.pixelSize: th.textBody
@@ -98,7 +116,10 @@ Window {
             Keys.onUpPressed: grid.moveCurrentIndexUp()
             Keys.onTabPressed: grid.moveCurrentIndexRight()
             Keys.onBacktabPressed: grid.moveCurrentIndexLeft()
-            onAccepted: if (grid.currentIndex >= 0 && grid.currentIndex < win.shown.length) win.run(win.shown[grid.currentIndex])
+            onAccepted: {
+                if (grid.currentIndex >= 0 && grid.currentIndex < win.shown.length) win.run(win.shown[grid.currentIndex])
+                else if (win.quickActions.length > 0) win.runAction(win.quickActions[0].key)
+            }
         }
 
         Column {
@@ -129,11 +150,60 @@ Window {
             }
         }
 
+        // The answer to a sum or conversion, and settings that match the words.
+        Column {
+            id: quick
+            anchors.left: categories.right; anchors.leftMargin: 14
+            anchors.right: parent.right; anchors.rightMargin: 12
+            anchors.top: categories.top
+            spacing: 6
+            visible: win.quickAnswer !== "" || win.quickActions.length > 0
+            height: visible ? implicitHeight + 8 : 0
+            Rectangle {
+                visible: win.quickAnswer !== ""
+                width: parent.width; height: 46
+                radius: th.radiusSmall + 2
+                color: th.accentSoft
+                border.width: 1; border.color: th.accent
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    x: 14; width: parent.width - 28
+                    elide: Text.ElideRight
+                    text: win.quickAnswer
+                    font.family: th.fontHead; font.pixelSize: 17; font.weight: Font.DemiBold
+                    color: th.text
+                }
+            }
+            Flow {
+                width: parent.width
+                spacing: 6
+                Repeater {
+                    model: win.quickActions
+                    delegate: Rectangle {
+                        id: chip
+                        required property var modelData
+                        required property int index
+                        width: chipText.implicitWidth + 24; height: 30
+                        radius: th.radiusSmall
+                        color: chipArea.containsMouse ? th.hover : th.cardAlt
+                        border.width: 1; border.color: index === 0 && win.shown.length === 0 ? th.accent : th.border
+                        Text {
+                            id: chipText
+                            anchors.centerIn: parent
+                            text: chip.modelData.label
+                            font.family: th.fontUi; font.pixelSize: th.textBody; color: th.text
+                        }
+                        MouseArea { id: chipArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.runAction(chip.modelData.key) }
+                    }
+                }
+            }
+        }
+
         GridView {
             id: grid
             anchors.left: categories.right; anchors.leftMargin: 14
             anchors.right: parent.right; anchors.rightMargin: 12
-            anchors.top: categories.top
+            anchors.top: quick.bottom
             anchors.bottom: footer.top; anchors.bottomMargin: 8
             cellWidth: Math.floor(width / 5)
             cellHeight: 94

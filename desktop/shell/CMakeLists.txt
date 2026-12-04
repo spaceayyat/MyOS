@@ -9,6 +9,7 @@ set(VYLO_SHARED_QML
     ${CMAKE_SOURCE_DIR}/shared/ui/Toggle.qml
     ${CMAKE_SOURCE_DIR}/shared/ui/NoticeCard.qml
     ${CMAKE_SOURCE_DIR}/desktop/launcher/Launcher.qml
+    ${CMAKE_SOURCE_DIR}/desktop/launcher/quick.js
     ${CMAKE_SOURCE_DIR}/desktop/widgets/ClockWidget.qml
     ${CMAKE_SOURCE_DIR}/desktop/widgets/CalendarWidget.qml
     ${CMAKE_SOURCE_DIR}/desktop/widgets/MonthView.qml

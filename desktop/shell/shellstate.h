@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QObject>
+#include <QString>
 
 // State shared between the shell's windows. The launcher and the quick panel
 // are never open at the same time.
@@ -13,8 +14,13 @@ class ShellState : public QObject
     // The desktop's right-click menu.
     Q_PROPERTY(bool menuOpen READ menuOpen WRITE setMenuOpen NOTIFY menuOpenChanged)
 
+    // Text the launcher starts with. Only the screenshots taken in CI set it.
+    Q_PROPERTY(QString previewQuery READ previewQuery CONSTANT)
+
 public:
     using QObject::QObject;
+
+    QString previewQuery() const { return qEnvironmentVariable("VYLO_PREVIEW_QUERY"); }
 
     bool launcherOpen() const { return m_launcher; }
     bool flyoutOpen() const { return m_flyout; }
