@@ -120,7 +120,7 @@ private slots:
         QTemporaryDir dir;
         Downloader downloader;
         QSignalSpy done(&downloader, &Downloader::finished);
-        QVERIFY(downloader.start(QUrl("https://raw.githubusercontent.com/spaceayyat/MyOS/main/LICENSE"), dir.path()));
+        QVERIFY(downloader.start(QUrl("https://raw.githubusercontent.com/spaceayyat/VYLO-OS/main/LICENSE"), dir.path()));
         QVERIFY(done.wait(40000));
         QVERIFY2(done.first().at(0).toBool(), qPrintable(done.first().at(1).toString()));
         QFile saved(dir.filePath("LICENSE"));

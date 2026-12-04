@@ -5,7 +5,7 @@ Version:        0.4.0
 Release:        1%{?dist}
 Summary:        PIP, the optional VYLO desktop helper
 License:        MIT
-URL:            https://github.com/spaceayyat/MyOS
+URL:            https://github.com/spaceayyat/VYLO-OS
 Source0:        vylo-%{version}.tar.gz
 
 BuildRequires:  cmake gcc-c++ make

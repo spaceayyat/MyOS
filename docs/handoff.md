@@ -41,7 +41,7 @@ Written 2026-11-26. Check it against the code and the latest workflow runs.
 
 ## Where customization lives
 
-See [customization.md](customization.md). Current defaults: MyOS wallpaper,
+See [customization.md](customization.md). Current defaults: the early MyOS wallpaper,
 GNOME dark style and dock favourites, Plasma `org.myos.dark` global theme, and
 an optional labwc session running the Qt 6 / QML shell (`desktop/`, `shared/`),
 which the desktop tests do not cover.

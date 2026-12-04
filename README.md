@@ -155,7 +155,7 @@ its own package repository). Plasma also includes Firefox.
 ## Get it
 
 Every push builds the ISOs on GitHub. Open the
-[Actions tab](https://github.com/spaceayyat/MyOS/actions), pick a successful
+[Actions tab](https://github.com/spaceayyat/VYLO-OS/actions), pick a successful
 **Build VYLO ISO** run and download `VYLO-ISO-vylo`, `VYLO-ISO-gnome` or
 `VYLO-ISO-plasma`. Check the file against `SHA256SUMS`, then boot it in a
 virtual machine with 6 GB of memory and a 40 GB empty disk.

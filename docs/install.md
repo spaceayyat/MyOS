@@ -6,9 +6,9 @@
 
 ## Get and verify the ISO
 
-Download from the [Releases page](https://github.com/spaceayyat/MyOS/releases)
+Download from the [Releases page](https://github.com/spaceayyat/VYLO-OS/releases)
 when one exists, including `SHA256SUMS`. Until then, take `VYLO-ISO-vylo` from
-a successful run in the [Actions tab](https://github.com/spaceayyat/MyOS/actions). ISOs over 2 GB are split into parts; join those first.
+a successful run in the [Actions tab](https://github.com/spaceayyat/VYLO-OS/actions). ISOs over 2 GB are split into parts; join those first.
 
 Linux:
 
@@ -28,7 +28,7 @@ Compare the printed value with the matching line in `SHA256SUMS`. To verify who
 built an ISO:
 
 ```bash
-gh attestation verify VYLO-0.4.0-preview.1-x86_64.iso --repo spaceayyat/MyOS
+gh attestation verify VYLO-0.4.0-preview.1-x86_64.iso --repo spaceayyat/VYLO-OS
 ```
 
 ## Try it in a VM
