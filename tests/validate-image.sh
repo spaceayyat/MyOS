@@ -15,4 +15,4 @@ done
 
 echo "== package existence"
 python3 -I "${root}/tests/check_packages.py" "${root}/image/kiwi/config.xml" \
-  "${root}/scripts/build-desktop.sh"
+  "${root}/scripts/build-desktop.sh" "${root}/image/config/rootfs/usr/share/vylo/apps.catalog"

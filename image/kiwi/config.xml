@@ -211,6 +211,8 @@
          optional in the others -->
     <package name="labwc"/>
     <package name="foot"/>
+    <!-- The terminal vylo-terminal dresses in the desktop's colours -->
+    <package name="kitty"/>
     <package name="qt6-qtbase"/>
     <package name="qt6-qtbase-gui"/>
     <package name="qt6-qtdeclarative"/>

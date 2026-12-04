@@ -1,0 +1,20 @@
+# Apps offered by "Get apps" (Settings and the first-start window).
+# id|Name|Group|Fedora packages (space separated)
+# Every package here is checked against the Fedora repositories by CI.
+office|LibreOffice|Office|libreoffice-writer libreoffice-calc libreoffice-impress
+thunderbird|Thunderbird|Internet|thunderbird
+qbittorrent|qBittorrent|Internet|qbittorrent
+filezilla|FileZilla|Internet|filezilla
+mpv|mpv Player|Media|mpv
+obs|OBS Studio|Media|obs-studio
+audacity|Audacity|Media|audacity
+kdenlive|Kdenlive|Media|kdenlive
+gimp|GIMP|Graphics|gimp
+inkscape|Inkscape|Graphics|inkscape
+krita|Krita|Graphics|krita
+blender|Blender|Graphics|blender
+keepassxc|KeePassXC|Utilities|keepassxc
+btop|btop|Utilities|btop
+calculator|Calculator|Utilities|gnome-calculator
+neovim|Neovim|Development|neovim
+git|Git|Development|git

@@ -3,7 +3,7 @@
 
 Names come from <package> elements in config.xml and the build_packages=(...)
 array in build-desktop.sh. Needs dnf5 on the matching Fedora release.
-Usage: python3 -I tests/check_packages.py config.xml build-desktop.sh
+Usage: python3 -I tests/check_packages.py config.xml build-desktop.sh [apps.catalog]
 """
 import re
 import subprocess
@@ -11,7 +11,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 
-def main(config: str, build_script: str) -> int:
+def main(config: str, build_script: str, catalog: str = "") -> int:
     image = ET.parse(config).getroot()
     wanted = {p.get("name") for p in image.iter("package")}
     repos = ["--repo=fedora", "--repo=updates"]
@@ -27,6 +27,12 @@ def main(config: str, build_script: str) -> int:
         print("build_packages array not found")
         return 1
     wanted |= set(match.group(1).split())
+    if catalog:
+        with open(catalog, encoding="utf-8") as handle:
+            for line in handle:
+                line = line.strip()
+                if line and not line.startswith("#"):
+                    wanted |= set(line.split("|")[3].split())
 
     result = subprocess.run(
         ["dnf", "-q", "repoquery", *repos,

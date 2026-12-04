@@ -84,6 +84,8 @@ public:
     Q_INVOKABLE bool isPinned(const QString &id) const;
     // Whether the optional PIP helper package is installed.
     Q_INVOKABLE bool pipInstalled() const;
+    // The apps "Get apps" offers: [{ id, name, group }], from the catalogue file.
+    Q_INVOKABLE QVariantList appCatalog() const;
     // Read without a running application, for PIP's sign-in check.
     static bool pipEnabledOnDisk();
     Q_INVOKABLE void togglePin(const QString &id);

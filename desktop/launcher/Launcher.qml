@@ -56,6 +56,7 @@ Window {
         case "corners": Sys.setPref("corners", part[1]); break
         case "accent": Sys.setPref("accent", part[1]); break
         case "lock": Shell.closeAll(); Sys.power("lock"); return
+        case "apps": Shell.openApps(); return
         }
         search.text = ""
     }

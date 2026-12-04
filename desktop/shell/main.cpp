@@ -81,6 +81,9 @@ int main(int argc, char *argv[])
 
     if (app.arguments().contains(QStringLiteral("--launcher")))
         return sendToRunningShell("launcher");
+    // "vylo-shell --apps" opens the window where apps are chosen.
+    if (app.arguments().contains(QStringLiteral("--apps")))
+        return sendToRunningShell("apps");
     // "vylo-shell --osd volume|brightness" shows the new level on screen.
     const int osd = app.arguments().indexOf(QStringLiteral("--osd"));
     if (osd >= 0)
@@ -111,6 +114,8 @@ int main(int argc, char *argv[])
             const QByteArray command = client->readAll();
             if (command == "launcher")
                 state.setLauncherOpen(!state.launcherOpen());
+            else if (command == "apps")
+                state.openApps();
             else if (command == "osd-volume" || command == "osd-brightness")
                 emit state.osdRequested(QString::fromLatin1(command.mid(4)));
         });
@@ -217,6 +222,8 @@ int main(int argc, char *argv[])
 
     // The welcome window: always on the live image, once on an installed one.
     const bool firstStart = system.live() || !system.prefs().value(QStringLiteral("welcomeDone")).toBool();
+    if (preview == QLatin1String("apps"))
+        state.openApps();
     if (preview == QLatin1String("welcome") || (preview.isEmpty() && firstStart))
         state.setWelcomeOpen(true);
 

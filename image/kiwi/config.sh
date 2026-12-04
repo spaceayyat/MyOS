@@ -36,7 +36,7 @@ case "${kiwi_profiles:-}" in
         chmod 0755 /usr/libexec/vylo/live-setup /usr/libexec/vylo/installer-theme \
             /usr/libexec/vylo/os-name /usr/bin/vylo \
             /usr/libexec/vylo/greeter-compositor /usr/libexec/vylo/keyboard-env \
-            /usr/bin/vylo-lock /usr/bin/vylo-screenshot /usr/bin/vylo-idle /usr/bin/vylo-nightlight \
+            /usr/bin/vylo-lock /usr/bin/vylo-screenshot /usr/bin/vylo-idle /usr/bin/vylo-nightlight /usr/bin/vylo-apps /usr/bin/vylo-terminal \
             /usr/libexec/vylo/install-pip
         # PIP comes with the system as its own package, so it can be removed.
         # It stays off until someone switches it on.

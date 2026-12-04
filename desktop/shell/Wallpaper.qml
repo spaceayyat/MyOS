@@ -44,7 +44,7 @@ Window {
     property real menuY: 200
     readonly property var menuItems: [
         { label: "Change wallpaper", icon: "picture", run: "vylo-settings --wallpaper" },
-        { label: "Open Terminal", icon: "terminal", run: "foot" },
+        { label: "Open Terminal", icon: "terminal", run: "vylo-terminal" },
         { label: "Open Files", icon: "folder", run: "nautilus" },
         { label: "Take a screenshot", icon: "camera", run: "sh -c \"sleep 0.4; vylo-screenshot\"" },
         { label: "Settings", icon: "settings", run: "vylo-settings" }

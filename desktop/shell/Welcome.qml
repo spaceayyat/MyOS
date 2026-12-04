@@ -7,8 +7,9 @@ Window {
     id: win
     objectName: "welcome"
     title: "Welcome to VYLO"
-    width: 520
-    height: 400
+    readonly property bool apps: Shell.appsPage
+    width: apps ? 620 : 520
+    height: apps ? 600 : 400
     color: "transparent"
     visible: Shell.welcomeOpen
 
@@ -23,7 +24,25 @@ Window {
         else
             win.problem = "The installer could not be started."
     }
+    // Ninite-style: tick what you want, install it all in one go.
+    property var picked: ({})
+    property int pickedCount: 0
+    readonly property var catalog: Sys.appCatalog()
+    function toggleApp(id) {
+        var next = Object.assign({}, picked)
+        if (next[id]) delete next[id]; else next[id] = true
+        picked = next
+        pickedCount = Object.keys(next).length
+    }
+    function installPicked() {
+        var ids = Object.keys(picked)
+        if (ids.length === 0) return
+        Sys.launch("vylo-terminal vylo-apps install " + ids.join(" "))
+        finish()
+    }
     function finish() {
+        Shell.appsPage = false
+        picked = ({}); pickedCount = 0
         if (!Sys.live)
             Sys.setPref("welcomeDone", true)
         Shell.welcomeOpen = false
@@ -58,7 +77,64 @@ Window {
         focus: true
         Keys.onEscapePressed: win.finish()
 
+        // The apps page.
+        Item {
+            visible: win.apps
+            anchors.fill: parent
+            Text {
+                x: 36; y: 28
+                text: "Choose your apps"
+                font.family: th.fontHead; font.pixelSize: 24; font.weight: Font.DemiBold; color: th.text
+            }
+            Text {
+                x: 36; y: 64; width: parent.width - 72; wrapMode: Text.WordWrap
+                text: "Tick what you want. Everything installs in one go from the Fedora repositories, so you need an internet connection and your password."
+                font.family: th.fontUi; font.pixelSize: th.textBody; color: th.textMuted
+            }
+            Flow {
+                x: 36; y: 118; width: parent.width - 72
+                spacing: 8
+                Repeater {
+                    model: win.catalog
+                    delegate: Rectangle {
+                        id: entry
+                        required property var modelData
+                        readonly property bool on: win.picked[modelData.id] === true
+                        width: (parent.width - 16) / 3; height: 52; radius: th.radiusSmall + 2
+                        color: on ? th.accentSoft : (entryArea.containsMouse ? th.hover : th.cardAlt)
+                        border.width: on ? 2 : 1; border.color: on ? th.accent : th.border
+                        Rectangle {
+                            x: 12; anchors.verticalCenter: parent.verticalCenter
+                            width: 20; height: 20; radius: 6
+                            color: entry.on ? th.accent : "transparent"
+                            border.width: 2; border.color: entry.on ? th.accent : th.textMuted
+                            Text { visible: entry.on; anchors.centerIn: parent; text: "✓"; font.pixelSize: 13; font.weight: Font.Bold; color: th.accentText }
+                        }
+                        Column {
+                            x: 44; anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width - 52
+                            Text { width: parent.width; elide: Text.ElideRight; text: entry.modelData.name; font.family: th.fontUi; font.pixelSize: th.textBody; font.weight: Font.DemiBold; color: th.text }
+                            Text { text: entry.modelData.group; font.family: th.fontUi; font.pixelSize: th.textSmall; color: th.textMuted }
+                        }
+                        MouseArea { id: entryArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.toggleApp(entry.modelData.id) }
+                    }
+                }
+            }
+            Button {
+                x: 36; y: parent.height - 76; width: 260
+                primary: win.pickedCount > 0
+                label: win.pickedCount > 0 ? "Install " + win.pickedCount + (win.pickedCount === 1 ? " app" : " apps") : "Pick at least one app"
+                onClicked: win.installPicked()
+            }
+            Button {
+                x: 308; y: parent.height - 76; width: 150
+                label: "Not now"
+                onClicked: win.finish()
+            }
+        }
+
         Column {
+            visible: !win.apps
             x: 40; y: 32
             width: parent.width - 80
             spacing: 14
@@ -134,6 +210,7 @@ Window {
         // The VM test clicks the first button: keep x 40, y 318, 220 x 44.
         Button {
             id: main
+            visible: !win.apps
             x: 40; y: 318; width: 220
             primary: true
             focus: true
@@ -141,10 +218,16 @@ Window {
             onClicked: Sys.live ? win.install() : win.finish()
         }
         Button {
-            visible: Sys.live
+            visible: Sys.live && !win.apps
             x: 272; y: 318; width: 208
             label: "Try it first"
             onClicked: win.finish()
+        }
+        Button {
+            visible: !Sys.live && !win.apps
+            x: 272; y: 318; width: 208
+            label: "Choose apps"
+            onClicked: Shell.appsPage = true
         }
     }
     onVisibleChanged: if (visible) main.forceActiveFocus()

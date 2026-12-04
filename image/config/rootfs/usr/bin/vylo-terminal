@@ -1,0 +1,101 @@
+#!/bin/sh
+# vylo-terminal: the VYLO terminal. A kitty window dressed in the desktop's
+# accent colour and theme; foot if kitty is not installed.
+#   vylo-terminal --print-config   write the settings it would use and exit
+conf="${XDG_CONFIG_HOME:-$HOME/.config}/vylo/vylo.conf"
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/vylo"
+out="${cache}/kitty.conf"
+
+value() { sed -n "s/^$1=//p" "${conf}" 2>/dev/null | tail -n 1; }
+
+theme="$(value theme)"
+accent="$(value accent)"
+case "${theme}" in light) ;; *) theme=dark ;; esac
+case "${accent}" in
+lilac) tone="#C278FF" ;;
+cyan) tone="#37D9FF" ;;
+rose) tone="#FF4FA8" ;;
+amber) tone="#FF8A3D" ;;
+*) tone="#4A47FF" ;;
+esac
+
+mkdir -p "${cache}"
+{
+  cat <<'COMMON'
+# Written by vylo-terminal from the desktop's theme and accent colour. Do not edit.
+font_family JetBrains Mono
+font_size 11.5
+window_padding_width 14 16
+background_opacity 0.94
+cursor_shape beam
+cursor_blink_interval 0.6
+confirm_os_window_close 0
+enable_audio_bell no
+remember_window_size no
+initial_window_width 108c
+initial_window_height 30c
+scrollback_lines 10000
+url_style curly
+tab_bar_style powerline
+tab_powerline_style round
+tab_bar_min_tabs 2
+inactive_text_alpha 0.75
+COMMON
+  printf 'cursor %s\nurl_color %s\nactive_tab_background %s\nactive_border_color %s\nselection_background %s\n' \
+    "${tone}" "${tone}" "${tone}" "${tone}" "${tone}"
+  if [ "${theme}" = light ]; then
+    cat <<'LIGHT'
+background #f6f7ff
+foreground #1b2150
+selection_foreground #ffffff
+active_tab_foreground #ffffff
+inactive_tab_background #e3e6fa
+inactive_tab_foreground #1b2150
+color0 #1b2150
+color1 #c4234a
+color2 #1a8a5a
+color3 #a8650a
+color4 #3a36e0
+color5 #7b55d6
+color6 #0889ad
+color7 #d3d8f5
+color8 #4f5b8c
+color9 #e0476a
+color10 #25a86f
+color11 #c98418
+color12 #5a56ff
+color13 #9a78e8
+color14 #19a3c8
+color15 #ffffff
+LIGHT
+  else
+    cat <<'DARK'
+background #0b1028
+foreground #eef0ff
+selection_foreground #ffffff
+active_tab_foreground #ffffff
+inactive_tab_background #151d42
+inactive_tab_foreground #d3d8f5
+color0 #151d42
+color1 #ff5c7a
+color2 #5ee6a8
+color3 #ffc15e
+color4 #7a78ff
+color5 #9d8cf0
+color6 #37d9ff
+color7 #d3d8f5
+color8 #4f5b8c
+color9 #ff8aa0
+color10 #90f2c6
+color11 #ffd591
+color12 #9fb0ff
+color13 #bfb3f7
+color14 #8ae8ff
+color15 #ffffff
+DARK
+  fi
+} >"${out}"
+
+if [ "${1:-}" = "--print-config" ]; then cat "${out}"; exit 0; fi
+if command -v kitty >/dev/null 2>&1; then exec kitty --config "${out}" "$@"; fi
+exec foot "$@"

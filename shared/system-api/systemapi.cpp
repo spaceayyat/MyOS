@@ -228,7 +228,8 @@ QString SystemApi::findTerminal()
 {
     // Wayland-native terminals first, then common alternatives.
     static const QStringList candidates = {
-        QStringLiteral("foot"),          QStringLiteral("alacritty"),
+        QStringLiteral("vylo-terminal"), QStringLiteral("foot"),
+        QStringLiteral("alacritty"),
         QStringLiteral("kitty"),         QStringLiteral("ptyxis"),
         QStringLiteral("gnome-terminal"), QStringLiteral("konsole"),
         QStringLiteral("xfce4-terminal"), QStringLiteral("lxterminal"),
@@ -526,6 +527,28 @@ QString SystemApi::wallpaperUrl(const QString &name, const QString &accent) cons
     const QString base = qEnvironmentVariable("VYLO_DATA_DIR", QStringLiteral("/usr/share"));
     return QUrl::fromLocalFile(base + QStringLiteral("/wallpapers/vylo/") + file
                                + QStringLiteral(".jpg")).toString();
+}
+
+QVariantList SystemApi::appCatalog() const
+{
+    // VYLO_DATA_DIR lets the preview run from a source tree.
+    const QString base = qEnvironmentVariable("VYLO_DATA_DIR", QStringLiteral("/usr/share"));
+    QFile file(base + QStringLiteral("/vylo/apps.catalog"));
+    QVariantList apps;
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+        return apps;
+    while (!file.atEnd()) {
+        const QString line = QString::fromUtf8(file.readLine()).trimmed();
+        if (line.isEmpty() || line.startsWith(QLatin1Char('#')))
+            continue;
+        const QStringList parts = line.split(QLatin1Char('|'));
+        if (parts.size() != 4)
+            continue;
+        apps.append(QVariantMap{{QStringLiteral("id"), parts.at(0)},
+                                {QStringLiteral("name"), parts.at(1)},
+                                {QStringLiteral("group"), parts.at(2)}});
+    }
+    return apps;
 }
 
 bool SystemApi::pipInstalled() const

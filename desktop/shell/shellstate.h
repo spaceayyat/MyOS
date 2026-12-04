@@ -10,6 +10,8 @@ class ShellState : public QObject
     Q_OBJECT
     Q_PROPERTY(bool launcherOpen READ launcherOpen WRITE setLauncherOpen NOTIFY launcherOpenChanged)
     Q_PROPERTY(bool welcomeOpen READ welcomeOpen WRITE setWelcomeOpen NOTIFY welcomeOpenChanged)
+    // The welcome window shows its "Choose your apps" page.
+    Q_PROPERTY(bool appsPage READ appsPage WRITE setAppsPage NOTIFY appsPageChanged)
     Q_PROPERTY(bool flyoutOpen READ flyoutOpen WRITE setFlyoutOpen NOTIFY flyoutOpenChanged)
     // The desktop's right-click menu.
     Q_PROPERTY(bool menuOpen READ menuOpen WRITE setMenuOpen NOTIFY menuOpenChanged)
@@ -59,6 +61,14 @@ public:
             setMenuOpen(false);
         }
     }
+    bool appsPage() const { return m_appsPage; }
+    void setAppsPage(bool on)
+    {
+        if (on == m_appsPage)
+            return;
+        m_appsPage = on;
+        emit appsPageChanged();
+    }
     bool notchOpen() const { return m_notch; }
     void setNotchOpen(bool open)
     {
@@ -94,6 +104,7 @@ public:
     }
 
 signals:
+    void appsPageChanged();
     void notchOpenChanged();
     void menuOpenChanged();
     // A media key changed the "volume" or the "brightness".
@@ -108,4 +119,14 @@ private:
     bool m_welcome = false;
     bool m_menu = false;
     bool m_notch = false;
+    bool m_appsPage = false;
+public:
+    // Opens the welcome window on its apps page.
+    Q_INVOKABLE void openApps()
+    {
+        closeAll();
+        setAppsPage(true);
+        setWelcomeOpen(true);
+    }
+
 };

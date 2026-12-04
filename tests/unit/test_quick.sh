@@ -41,6 +41,7 @@ eq("answer none", q.answer("terminal"), "");
 eq("actions dark", q.actions("dark").map(a => a.key), ["theme:dark"]);
 eq("actions accent", q.actions("accent rose").map(a => a.key), ["accent:rose"]);
 eq("actions need two letters", q.actions("d"), []);
+eq("actions apps", q.actions("get apps").map(a => a.key), ["apps"]);
 eq("actions none", q.actions("zzzz"), []);
 process.exit(fails ? 1 : 0);
 JS

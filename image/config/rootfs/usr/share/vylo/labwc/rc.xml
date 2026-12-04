@@ -7,7 +7,7 @@
   <keyboard>
     <default/>
     <keybind key="W-space"><action name="Execute" command="vylo-shell --launcher"/></keybind>
-    <keybind key="W-Return"><action name="Execute" command="foot"/></keybind>
+    <keybind key="W-Return"><action name="Execute" command="vylo-terminal"/></keybind>
     <keybind key="W-e"><action name="Execute" command="nautilus"/></keybind>
     <keybind key="W-l"><action name="Execute" command="vylo-lock"/></keybind>
     <keybind key="W-i"><action name="Execute" command="vylo-settings"/></keybind>

@@ -1,0 +1,59 @@
+#!/bin/sh
+# vylo-apps: install a chosen set of apps in one go.
+#   vylo-apps list            show the catalogue (id, name, group)
+#   vylo-apps install ID...   install those apps, nothing else
+# Only ids from the catalogue are accepted, so nothing typed here reaches the
+# package manager as a package name. Meant to be run in the VYLO terminal.
+catalog="${VYLO_APPS_CATALOG:-/usr/share/vylo/apps.catalog}"
+
+entries() { grep -v -e '^#' -e '^[[:space:]]*$' "${catalog}"; }
+
+colour() { if [ -t 1 ]; then printf '\033[%sm%s\033[0m' "$1" "$2"; else printf '%s' "$2"; fi; }
+
+case "${1:-}" in
+list)
+  entries | while IFS='|' read -r id name group _; do printf '%s|%s|%s\n' "${id}" "${name}" "${group}"; done
+  ;;
+install)
+  shift
+  [ "$#" -gt 0 ] || { echo "vylo-apps: no apps chosen" >&2; exit 2; }
+  packages=""
+  names=""
+  for id in "$@"; do
+    line="$(entries | awk -F'|' -v id="${id}" '$1 == id { print; exit }')"
+    [ -n "${line}" ] || { echo "vylo-apps: unknown app: ${id}" >&2; exit 2; }
+    name="$(printf '%s' "${line}" | cut -d'|' -f2)"
+    pkgs="$(printf '%s' "${line}" | cut -d'|' -f4)"
+    names="${names}${name}
+"
+    packages="${packages} ${pkgs}"
+  done
+  total="$(printf '%s' "${names}" | grep -c .)"
+  colour '1;36' "VYLO apps"; printf ': installing %s app(s)\n\n' "${total}"
+  printf '%s' "${names}" | while read -r name; do printf '  - %s\n' "${name}"; done
+  printf '\n'
+  sudo=""
+  [ "$(id -u)" -eq 0 ] || sudo="sudo"
+  # shellcheck disable=SC2086  # the list is made of catalogue entries only
+  if ${sudo} dnf install -y --skip-unavailable ${packages}; then status=0; else status=1; fi
+  printf '\n'
+  done_count=0
+  for id in "$@"; do
+    line="$(entries | awk -F'|' -v id="${id}" '$1 == id { print; exit }')"
+    name="$(printf '%s' "${line}" | cut -d'|' -f2)"
+    first="$(printf '%s' "${line}" | cut -d'|' -f4 | cut -d' ' -f1)"
+    if rpm -q "${first}" >/dev/null 2>&1; then
+      colour '1;32' "  [ok]   "; printf '%s\n' "${name}"; done_count=$((done_count + 1))
+    else
+      colour '1;31' "  [fail] "; printf '%s was not installed\n' "${name}"; status=1
+    fi
+  done
+  printf '\n%s of %s installed.\n' "${done_count}" "${total}"
+  [ -t 0 ] && { printf 'Press Enter to close. '; read -r _; }
+  exit "${status}"
+  ;;
+*)
+  echo "usage: vylo-apps list | install ID..." >&2
+  exit 2
+  ;;
+esac

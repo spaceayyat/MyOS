@@ -120,6 +120,7 @@ function allActions() {
         { key: "nightlight", label: "Toggle night light", words: "night light warm screen filter" },
         { key: "keepawake", label: "Toggle keep awake", words: "keep awake caffeine stay on no lock" },
         { key: "lock", label: "Lock the screen", words: "lock screen" },
+        { key: "apps", label: "Get apps", words: "get apps install software download programs" },
         { key: "corners:round", label: "Round corners", words: "corners round" },
         { key: "corners:soft", label: "Soft corners", words: "corners soft" },
         { key: "corners:sharp", label: "Sharp corners", words: "corners sharp square" }
