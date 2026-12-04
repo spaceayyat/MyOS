@@ -128,7 +128,7 @@ int main(int argc, char *argv[])
     // Load order is stacking order within a layer.
     const QStringList files = {QStringLiteral("Wallpaper"), QStringLiteral("Widgets"),
                                QStringLiteral("Panel"), QStringLiteral("Dock"),
-                               QStringLiteral("Launcher"), QStringLiteral("Flyout"),
+                               QStringLiteral("Launcher"), QStringLiteral("Flyout"), QStringLiteral("NotchMenu"),
                                QStringLiteral("Toasts"),
                                QStringLiteral("Welcome"), QStringLiteral("Osd")};
     for (const QString &file : files)
@@ -192,6 +192,11 @@ int main(int argc, char *argv[])
             configureLayer(window, LayerWindow::LayerOverlay, L(A::AnchorBottom), 0,
                            QStringLiteral("vylo-osd"), KI::KeyboardInteractivityNone,
                            QMargins(0, 0, 0, 24));
+        } else if (name == QLatin1String("notchmenu")) {
+            // Anchored to the top edge only, so the compositor centres it.
+            configureLayer(window, LayerWindow::LayerTop, L(A::AnchorTop), 0,
+                           QStringLiteral("vylo-notch-menu"), KI::KeyboardInteractivityOnDemand,
+                           QMargins(0, 6, 0, 0));
         } else if (name == QLatin1String("flyout")) {
             configureLayer(window, LayerWindow::LayerTop, L(A::AnchorTop) | A::AnchorRight, 0,
                            QStringLiteral("vylo-flyout"), KI::KeyboardInteractivityOnDemand,
@@ -205,6 +210,8 @@ int main(int argc, char *argv[])
         state.setLauncherOpen(true);
     else if (preview == QLatin1String("flyout"))
         state.setFlyoutOpen(true);
+    else if (preview == QLatin1String("notch"))
+        state.setNotchOpen(true);
     else if (preview == QLatin1String("menu"))
         state.setMenuOpen(true);
 

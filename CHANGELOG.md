@@ -20,6 +20,7 @@ VYLO edition with its own Qt 6 / QML desktop, on the `vylo` branch.
 - Everyday apps: LibreOffice, media players, camera, clocks, printer, firewall
   and disk tools.
 - Night light in the quick settings (wlsunset, 19:30 to 07:00).
+- Click the notch for volume, brightness, night light, keep awake, quiet mode, search and power buttons (restart, shut down and log out ask twice).
 - A notch at the top of the screen shows the time and opens search (switch it off in Settings); the clock colour is yours to choose; the widget column folds away to a small tab.
 - Constellation answers sums and unit conversions ("12*(3+4)", "5 km in mi") and changes settings by name ("dark", "night light", "accent rose").
 - Looks: choose round, soft or sharp corners, a small, medium or large dock, and a 12- or 24-hour clock in Settings. The top bar and dock are flatter and quieter.

@@ -13,6 +13,8 @@ class ShellState : public QObject
     Q_PROPERTY(bool flyoutOpen READ flyoutOpen WRITE setFlyoutOpen NOTIFY flyoutOpenChanged)
     // The desktop's right-click menu.
     Q_PROPERTY(bool menuOpen READ menuOpen WRITE setMenuOpen NOTIFY menuOpenChanged)
+    // The menu under the notch: volume, switches and power.
+    Q_PROPERTY(bool notchOpen READ notchOpen WRITE setNotchOpen NOTIFY notchOpenChanged)
 
     // Text the launcher starts with. Only the screenshots taken in CI set it.
     Q_PROPERTY(QString previewQuery READ previewQuery CONSTANT)
@@ -40,6 +42,7 @@ public:
         m_launcher = open;
         emit launcherOpenChanged();
         if (open) {
+            setNotchOpen(false);
             setFlyoutOpen(false);
             setMenuOpen(false);
         }
@@ -51,7 +54,21 @@ public:
         m_flyout = open;
         emit flyoutOpenChanged();
         if (open) {
+            setNotchOpen(false);
             setLauncherOpen(false);
+            setMenuOpen(false);
+        }
+    }
+    bool notchOpen() const { return m_notch; }
+    void setNotchOpen(bool open)
+    {
+        if (open == m_notch)
+            return;
+        m_notch = open;
+        emit notchOpenChanged();
+        if (open) {
+            setLauncherOpen(false);
+            setFlyoutOpen(false);
             setMenuOpen(false);
         }
     }
@@ -63,6 +80,7 @@ public:
         m_menu = open;
         emit menuOpenChanged();
         if (open) {
+            setNotchOpen(false);
             setLauncherOpen(false);
             setFlyoutOpen(false);
         }
@@ -72,9 +90,11 @@ public:
         setLauncherOpen(false);
         setFlyoutOpen(false);
         setMenuOpen(false);
+        setNotchOpen(false);
     }
 
 signals:
+    void notchOpenChanged();
     void menuOpenChanged();
     // A media key changed the "volume" or the "brightness".
     void osdRequested(const QString &kind);
@@ -87,4 +107,5 @@ private:
     bool m_flyout = false;
     bool m_welcome = false;
     bool m_menu = false;
+    bool m_notch = false;
 };

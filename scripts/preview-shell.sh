@@ -69,6 +69,7 @@ shot desktop vylo-shell
 shot launcher env VYLO_PREVIEW=launcher vylo-shell
 shot launcher-quick env VYLO_PREVIEW=launcher VYLO_PREVIEW_QUERY="12*(3+4)/2" vylo-shell
 shot launcher-actions env VYLO_PREVIEW=launcher VYLO_PREVIEW_QUERY="accent" vylo-shell
+shot notch-menu env VYLO_PREVIEW=notch vylo-shell
 shot quick-panel env VYLO_PREVIEW=flyout vylo-shell
 vylo-shell >"${OUT}/shell-behind.log" 2>&1 &
 behind=$!
@@ -147,7 +148,7 @@ chmod +x "${work}/shots.sh"
 timeout 300 dbus-run-session labwc -C "${work}/labwc" -S "${work}/shots.sh" >"${out}/labwc.log" 2>&1 || true
 
 status=0
-for name in welcome-live welcome desktop launcher launcher-quick launcher-actions quick-panel settings windows shortcut lilac cyan rose amber look-sharp look-folded accounts system shortcuts wallpaper-page menu osd terminal login; do
+for name in welcome-live welcome desktop notch-menu launcher launcher-quick launcher-actions quick-panel settings windows shortcut lilac cyan rose amber look-sharp look-folded accounts system shortcuts wallpaper-page menu osd terminal login; do
   [[ -s "${out}/${name}.png" ]] || { echo "missing screenshot: ${name}"; status=1; }
 done
 [[ ! -s "${out}/errors" ]] || { cat "${out}/errors"; status=1; }
@@ -155,7 +156,7 @@ echo "== program output"
 tail -n +1 "${out}"/*.log
 # Any QML complaint is a failure.
 if grep -nE 'qrc:/|TypeError|ReferenceError|is not installed|Binding loop' \
-     "${out}"/{welcome-live,welcome,desktop,launcher,launcher-quick,launcher-actions,quick-panel,settings,windows,lilac,cyan,rose,amber,look-sharp,look-folded,shell-behind,accounts,system,shortcuts,wallpaper-page,menu,osd-behind,pages-behind}.log \
+     "${out}"/{welcome-live,welcome,desktop,notch-menu,launcher,launcher-quick,launcher-actions,quick-panel,settings,windows,lilac,cyan,rose,amber,look-sharp,look-folded,shell-behind,accounts,system,shortcuts,wallpaper-page,menu,osd-behind,pages-behind}.log \
    || grep -nE 'Main\.qml:[0-9]+' "${out}/login.log"; then
   echo "QML problems found"; status=1
 fi

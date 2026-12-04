@@ -65,7 +65,7 @@ done
 grep -q 'Launcher.qml' "${root}/desktop/shell/CMakeLists.txt" && ok "shell CMake lists Launcher.qml" || bad "shell CMake does not list Launcher.qml"
 grep -q 'main.qml' "${root}/desktop/settings/CMakeLists.txt" && ok "settings CMake lists main.qml" || bad "settings CMake does not list main.qml"
 # main.cpp loads every shell window.
-for f in Wallpaper Widgets Panel Dock Launcher Flyout Toasts; do
+for f in Wallpaper Widgets Panel Dock Launcher Flyout NotchMenu Toasts; do
   grep -q "QStringLiteral(\"${f}\")" "${root}/desktop/shell/main.cpp" && ok "main.cpp loads ${f}" || bad "main.cpp does not load ${f}"
 done
 

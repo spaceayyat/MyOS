@@ -70,7 +70,7 @@ Window {
     }
 
     // The notch: a dark tab hanging from the top edge. It shows the time and
-    // opens the launcher; hovering widens it. Turn it off in Settings to get the
+    // opens the controls menu; hovering widens it. Turn it off in Settings to get the
     // plain search field back.
     Rectangle {
         id: notch
@@ -78,7 +78,7 @@ Window {
         anchors.horizontalCenter: parent.horizontalCenter
         y: -16
         height: 16 + 34
-        width: notchArea.containsMouse || Shell.launcherOpen ? 330 : 190
+        width: notchArea.containsMouse || Shell.notchOpen ? 260 : 190
         radius: 16
         color: th.dark ? "#04050c" : "#12141f"
         border.width: 1; border.color: Qt.alpha(th.accent, 0.35)
@@ -97,15 +97,15 @@ Window {
                 width: 6; height: 6; radius: 3; color: th.accent
                 anchors.verticalCenter: parent.verticalCenter
             }
-            Icon { visible: notchArea.containsMouse || Shell.launcherOpen; name: "search"; size: 14; anchors.verticalCenter: parent.verticalCenter }
+            Icon { visible: notchArea.containsMouse || Shell.notchOpen; name: "settings"; size: 14; anchors.verticalCenter: parent.verticalCenter }
             Text {
-                visible: notchArea.containsMouse || Shell.launcherOpen
-                text: "Search, calculate, or change a setting"
+                visible: notchArea.containsMouse || Shell.notchOpen
+                text: "Controls"
                 font.family: th.fontUi; font.pixelSize: 12; color: "#b9bdd6"
                 anchors.verticalCenter: parent.verticalCenter
             }
         }
-        MouseArea { id: notchArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Shell.launcherOpen = !Shell.launcherOpen }
+        MouseArea { id: notchArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Shell.notchOpen = !Shell.notchOpen }
     }
 
     Rectangle {

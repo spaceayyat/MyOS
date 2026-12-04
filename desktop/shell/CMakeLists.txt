@@ -50,6 +50,7 @@ qt_add_resources(vylo-shell shell_qml
         Panel.qml
         Dock.qml
         Flyout.qml
+        NotchMenu.qml
         Toasts.qml
         Welcome.qml
         Osd.qml
