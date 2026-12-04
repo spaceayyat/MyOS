@@ -158,6 +158,9 @@ os.replace(f"{path}.new", path)' "$1" "$2"
   pref_set nightLight false
   as_tester vylo-nightlight >/dev/null 2>&1
   check night-light-off bash -c '! pgrep -u tester -x wlsunset'
+  check terminal-and-apps-packaged bash -c 'command -v kitty vylo-terminal vylo-apps'
+  check terminal-themed as_tester sh -c 'vylo-terminal --print-config | grep -q "^cursor #"'
+  check apps-catalogue-listed as_tester sh -c 'vylo-apps list | grep -q "^gimp|GIMP"'
   # Stress: hammer the switches and helpers, then confirm nothing leaked,
   # the config file is still valid and the desktop shell never died.
   shell_pid="$(pgrep -u tester -x vylo-shell | head -n1)"
