@@ -158,6 +158,53 @@ os.replace(f"{path}.new", path)' "$1" "$2"
   pref_set nightLight false
   as_tester vylo-nightlight >/dev/null 2>&1
   check night-light-off bash -c '! pgrep -u tester -x wlsunset'
+  # Stress: hammer the switches and helpers, then confirm nothing leaked,
+  # the config file is still valid and the desktop shell never died.
+  shell_pid="$(pgrep -u tester -x vylo-shell | head -n1)"
+  echo "VYLOTEST-FACT stress-shell-pid ${shell_pid:-none}"
+  stress_toggle() {
+    for _ in $(seq 1 30); do
+      pref_set nightLight true
+      as_tester vylo-nightlight >/dev/null 2>&1 &
+      sleep 0.3
+      pref_set nightLight false
+      as_tester vylo-nightlight >/dev/null 2>&1
+    done
+    sleep 2
+    [[ $(pgrep -cu tester -x wlsunset) == 0 ]] && echo "no colour filter left over"
+  }
+  check stress-toggle-night-light stress_toggle
+  stress_idle() {
+    for _ in $(seq 1 30); do
+      as_tester vylo-idle >/dev/null 2>&1 &
+      sleep 0.4
+    done
+    sleep 2
+    local n; n="$(pgrep -cu tester -x swayidle)"
+    [[ ${n} -le 1 ]] && echo "${n} idle watcher after 30 restarts"
+  }
+  check stress-idle-restarts stress_idle
+  stress_prefs() {
+    local i
+    for i in $(seq 1 120); do pref_set "stress${i}" "${i}" & done
+    wait
+    pref_set stressDone true
+    as_tester python3 -c 'import configparser, pathlib
+c = configparser.ConfigParser(interpolation=None); c.optionxform = str
+c.read(pathlib.Path.home() / ".config/vylo/vylo.conf")
+assert c.get("prefs", "stressDone") == "true"
+print(len(c.options("prefs")), "settings, file valid")'
+  }
+  check stress-pref-storm stress_prefs
+  stress_procs() { # many short processes at once, as a busy session would
+    for _ in $(seq 1 300); do (sleep 0.1; true) & done
+    wait
+    timeout 60 bash -c 'for _ in $(seq 1 200000); do :; done' && echo "cpu burst done"
+  }
+  check stress-process-churn stress_procs
+  check stress-shell-alive bash -c '[[ -n "'"${shell_pid}"'" ]] && kill -0 "'"${shell_pid}"'" && pgrep -u tester -x vylo-shell | grep -qx "'"${shell_pid}"'" && echo "same shell process still running"'
+  check stress-shell-memory bash -c 'kb=$(awk "/VmRSS/{print \$2}" /proc/'"${shell_pid}"'/status); echo "${kb} kB"; [[ ${kb} -lt 800000 ]]'
+  check stress-no-crash bash -c '! journalctl -b --no-pager | grep -Ei "dumped core|segfault at|vylo-shell.*(abort|fatal)"'
 fi
 echo persisted > "${marker}"; sync
 echo "VYLOTEST-REBOOT"

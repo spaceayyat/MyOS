@@ -49,7 +49,11 @@ INSTALLED_EXTRA = {
                        "screen-unlocks", "account-create",
                        "idle-lock", "pip-installed", "pip-off", "pip-on",
                        "pip-quits", "pip-removable", "night-light-packaged",
-                       "night-light-on", "night-light-off"}),
+                       "night-light-on", "night-light-off",
+                       "stress-toggle-night-light", "stress-idle-restarts",
+                       "stress-pref-storm", "stress-process-churn",
+                       "stress-shell-alive", "stress-shell-memory",
+                       "stress-no-crash"}),
 }
 
 
