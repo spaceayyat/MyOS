@@ -74,7 +74,7 @@ grep -q 'Qt.formatDateTime' "${root}/desktop/shell/Panel.qml" && ok "panel has a
 grep -q 'Qt.formatTime' "${root}/desktop/widgets/ClockWidget.qml" && ok "clock widget uses real time" || bad "clock widget does not use real time"
 ! grep -Eq '°|sunny|cloudy|rain' "${root}/desktop/widgets/WeatherWidget.qml" && ok "weather widget shows no invented conditions" || bad "weather widget contains invented conditions"
 grep -q 'Sys.cpuPercent' "${root}/desktop/widgets/MonitorWidget.qml" && ok "monitor widget reads system data" || bad "monitor widget has no system data"
-for w in 'Search applications' 'All apps' 'Sys.launch' 'Sys.power' 'Sys.togglePin'; do grep -q "${w}" "${root}/desktop/launcher/Launcher.qml" && ok "launcher has: ${w}" || bad "launcher lacks: ${w}"; done
+for w in 'Search, calculate, or change a setting' 'All apps' 'Sys.launch' 'Sys.power' 'Sys.togglePin'; do grep -q "${w}" "${root}/desktop/launcher/Launcher.qml" && ok "launcher has: ${w}" || bad "launcher lacks: ${w}"; done
 grep -q 'Sys.pinnedApps' "${root}/desktop/shell/Dock.qml" && ok "dock shows the pinned applications" || bad "dock does not show pinned applications"
 grep -q 'Windows.activate' "${root}/desktop/shell/Dock.qml" && ok "dock switches between open windows" || bad "dock cannot switch windows"
 grep -q 'Text.PlainText' "${root}/shared/ui/NoticeCard.qml" && ok "notification text is shown as plain text" || bad "notification text may be interpreted"
