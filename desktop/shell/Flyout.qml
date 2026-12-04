@@ -31,12 +31,12 @@ Window {
         property bool available: true
         property bool active: false
         signal clicked()
-        width: (parent.width - parent.spacing) / 2; height: 50; radius: 14
+        width: (parent.width - parent.spacing) / 2; height: 50; radius: th.radiusSmall + 4
         color: available && active ? th.accent : tileArea.containsMouse && available ? th.hover : th.cardAlt
         border.width: 1; border.color: th.border
         opacity: available ? 1 : 0.55
         Rectangle {
-            x: 10; width: 28; height: 28; radius: 8; color: th.iconTile
+            x: 10; width: 28; height: 28; radius: th.radiusSmall - 2 > 1 ? th.radiusSmall - 2 : 2; color: th.iconTile
             anchors.verticalCenter: parent.verticalCenter
             Icon { anchors.centerIn: parent; name: tile.icon }
         }
