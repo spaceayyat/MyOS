@@ -12,7 +12,8 @@ Window {
     visible: false
     color: th.voidBlack
 
-    Theme { id: th; dark: Sys.theme === "dark"; accentName: Sys.prefs.accent; reducedMotion: Sys.prefs.reducedMotion === true }
+    Theme { id: th; dark: Sys.theme === "dark"; accentName: Sys.prefs.accent; reducedMotion: Sys.prefs.reducedMotion === true
+            corners: Sys.prefs.corners; dockSize: Sys.prefs.dockSize }
 
     Image {
         anchors.fill: parent

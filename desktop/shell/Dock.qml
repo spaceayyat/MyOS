@@ -13,7 +13,8 @@ Window {
     visible: false
     color: "transparent"
 
-    Theme { id: th; dark: Sys.theme === "dark"; accentName: Sys.prefs.accent; reducedMotion: Sys.prefs.reducedMotion === true }
+    Theme { id: th; dark: Sys.theme === "dark"; accentName: Sys.prefs.accent; reducedMotion: Sys.prefs.reducedMotion === true
+            corners: Sys.prefs.corners; dockSize: Sys.prefs.dockSize }
 
     // Pinned applications first, then anything else that has a window open.
     readonly property var entries: {
@@ -154,9 +155,9 @@ Window {
         anchors.bottomMargin: 8
         width: row.width + 20
         height: th.dockIcon + 18
-        radius: th.radius + 4
+        radius: th.corners === "sharp" ? th.radius + 2 : th.radius + 6
         color: th.surface
-        border.width: 1; border.color: th.border
+        border.width: 1; border.color: Qt.alpha(th.border, 0.6)
 
         Row {
             id: row
@@ -168,13 +169,13 @@ Window {
                 // The launcher button wears the accent colour.
                 Rectangle {
                     anchors.fill: parent
-                    radius: th.dockIcon * 0.23
+                    radius: th.corners === "sharp" ? 4 : th.dockIcon * 0.23
                     color: th.accent
                     Behavior on color { ColorAnimation { duration: th.slide } }
                     Logo { colour: th.accentText; height: th.dockIcon * 0.62; anchors.centerIn: parent }
                 }
             }
-            Rectangle { width: 1; height: 30; color: th.border; anchors.verticalCenter: parent.verticalCenter }
+            Rectangle { width: 1; height: th.dockIcon * 0.6; color: Qt.alpha(th.border, 0.6); anchors.verticalCenter: parent.verticalCenter }
             Repeater {
                 model: win.entries
                 delegate: DockButton {

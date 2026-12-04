@@ -12,7 +12,8 @@ Window {
     color: "transparent"
     visible: Shell.welcomeOpen
 
-    Theme { id: th; dark: Sys.theme === "dark"; accentName: Sys.prefs.accent; reducedMotion: Sys.prefs.reducedMotion === true }
+    Theme { id: th; dark: Sys.theme === "dark"; accentName: Sys.prefs.accent; reducedMotion: Sys.prefs.reducedMotion === true
+            corners: Sys.prefs.corners; dockSize: Sys.prefs.dockSize }
     property string problem: ""
     readonly property bool pipHere: Sys.pipInstalled()
 

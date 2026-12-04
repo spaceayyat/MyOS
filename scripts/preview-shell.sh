@@ -110,6 +110,9 @@ for colour in cyan rose amber; do
   printf '[prefs]\naccent=%s\nwelcomeDone=true\n' "${colour}" >"${HOME}/.config/vylo/vylo.conf"
   shot "${colour}" vylo-shell
 done
+# The new looks: sharp corners with a small dock and a 12-hour clock.
+printf '[prefs]\ncorners=sharp\ndockSize=small\nclock24=false\nwelcomeDone=true\n' >"${HOME}/.config/vylo/vylo.conf"
+shot look-sharp vylo-shell
 rm "${HOME}/.config/vylo/vylo.conf"
 # The Accounts and System pages of Settings.
 printf '[prefs]\nwelcomeDone=true\n' >"${HOME}/.config/vylo/vylo.conf"
@@ -139,7 +142,7 @@ chmod +x "${work}/shots.sh"
 timeout 300 dbus-run-session labwc -C "${work}/labwc" -S "${work}/shots.sh" >"${out}/labwc.log" 2>&1 || true
 
 status=0
-for name in welcome-live welcome desktop launcher quick-panel settings windows shortcut lilac cyan rose amber accounts system shortcuts wallpaper-page menu osd terminal login; do
+for name in welcome-live welcome desktop launcher quick-panel settings windows shortcut lilac cyan rose amber look-sharp accounts system shortcuts wallpaper-page menu osd terminal login; do
   [[ -s "${out}/${name}.png" ]] || { echo "missing screenshot: ${name}"; status=1; }
 done
 [[ ! -s "${out}/errors" ]] || { cat "${out}/errors"; status=1; }
@@ -147,7 +150,7 @@ echo "== program output"
 tail -n +1 "${out}"/*.log
 # Any QML complaint is a failure.
 if grep -nE 'qrc:/|TypeError|ReferenceError|is not installed|Binding loop' \
-     "${out}"/{welcome-live,welcome,desktop,launcher,quick-panel,settings,windows,lilac,cyan,rose,amber,shell-behind,accounts,system,shortcuts,wallpaper-page,menu,osd-behind,pages-behind}.log \
+     "${out}"/{welcome-live,welcome,desktop,launcher,quick-panel,settings,windows,lilac,cyan,rose,amber,look-sharp,shell-behind,accounts,system,shortcuts,wallpaper-page,menu,osd-behind,pages-behind}.log \
    || grep -nE 'Main\.qml:[0-9]+' "${out}/login.log"; then
   echo "QML problems found"; status=1
 fi

@@ -32,7 +32,8 @@ ApplicationWindow {
     property bool pipHere: Sys.pipInstalled()
     onActiveChanged: if (active) { pipHere = Sys.pipInstalled(); pictures = Sys.userPictures() }
 
-    Theme { id: th; dark: Sys.theme === "dark"; accentName: Sys.prefs.accent; reducedMotion: Sys.prefs.reducedMotion === true }
+    Theme { id: th; dark: Sys.theme === "dark"; accentName: Sys.prefs.accent; reducedMotion: Sys.prefs.reducedMotion === true
+            corners: Sys.prefs.corners; dockSize: Sys.prefs.dockSize }
 
     component Heading: Text {
         font.family: th.fontUi; font.pixelSize: th.textSmall; font.weight: Font.DemiBold
@@ -75,6 +76,44 @@ ApplicationWindow {
             asynchronous: true
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Sys.setPref("wallpaper", picture.key) }
+    }
+    // A row of choices; the chosen one is filled with the accent colour.
+    component Segmented: Rectangle {
+        id: seg
+        property var choices: []          // [{ key, label }]
+        property string current
+        signal picked(string key)
+        implicitWidth: row.implicitWidth + 8
+        implicitHeight: 36
+        radius: th.radiusSmall + 2
+        color: th.cardAlt
+        border.width: 1; border.color: th.border
+        Row {
+            id: row
+            anchors.centerIn: parent
+            spacing: 4
+            Repeater {
+                model: seg.choices
+                delegate: Rectangle {
+                    id: item
+                    required property var modelData
+                    readonly property bool on: seg.current === modelData.key
+                    width: label.implicitWidth + 28; height: 28
+                    radius: th.radiusSmall
+                    color: on ? th.accent : (itemArea.containsMouse ? th.hover : "transparent")
+                    Behavior on color { ColorAnimation { duration: th.fast } }
+                    Text {
+                        id: label
+                        anchors.centerIn: parent
+                        text: item.modelData.label
+                        font.family: th.fontUi; font.pixelSize: th.textBody
+                        font.weight: item.on ? Font.DemiBold : Font.Normal
+                        color: item.on ? th.accentText : th.text
+                    }
+                    MouseArea { id: itemArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: seg.picked(item.modelData.key) }
+                }
+            }
+        }
     }
     component Option: RowLayout {
         id: option
@@ -133,8 +172,14 @@ ApplicationWindow {
         currentIndex: win.page
 
         // ---- Appearance ---------------------------------------------------
-        ColumnLayout {
-            spacing: 16
+        Flickable {
+            clip: true
+            contentHeight: appearance.implicitHeight
+            boundsBehavior: Flickable.StopAtBounds
+            ColumnLayout {
+            id: appearance
+            width: parent.width
+            spacing: 14
             Text { text: "Appearance"; font.family: th.fontHead; font.pixelSize: 24; font.weight: Font.DemiBold; color: th.text }
             Option {
                 label: "Dark theme"
@@ -162,6 +207,24 @@ ApplicationWindow {
                     }
                 }
             }
+            Heading { text: "Corners" }
+            Segmented {
+                choices: [{ key: "round", label: "Round" }, { key: "soft", label: "Soft" }, { key: "sharp", label: "Sharp" }]
+                current: Sys.prefs.corners
+                onPicked: function (key) { Sys.setPref("corners", key) }
+            }
+            Heading { text: "Dock size" }
+            Segmented {
+                choices: [{ key: "small", label: "Small" }, { key: "medium", label: "Medium" }, { key: "large", label: "Large" }]
+                current: Sys.prefs.dockSize
+                onPicked: function (key) { Sys.setPref("dockSize", key) }
+            }
+            Option {
+                label: "24-hour clock"
+                hint: "In the top bar"
+                checked: Sys.prefs.clock24 !== false
+                onToggled: function (value) { Sys.setPref("clock24", value) }
+            }
             Heading { text: "Greeting in the top bar" }
             TextField {
                 Layout.preferredWidth: 300
@@ -174,7 +237,7 @@ ApplicationWindow {
                 background: Rectangle { radius: th.radiusSmall; color: th.cardAlt; border.width: 1; border.color: parent.activeFocus ? th.accent : th.border }
                 onEditingFinished: Sys.setPref("greeting", text)
             }
-            Item { Layout.fillHeight: true }
+            }
         }
 
         // ---- Wallpaper ----------------------------------------------------

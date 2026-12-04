@@ -20,6 +20,7 @@ VYLO edition with its own Qt 6 / QML desktop, on the `vylo` branch.
 - Everyday apps: LibreOffice, media players, camera, clocks, printer, firewall
   and disk tools.
 - Night light in the quick settings (wlsunset, 19:30 to 07:00).
+- Looks: choose round, soft or sharp corners, a small, medium or large dock, and a 12- or 24-hour clock in Settings. The top bar and dock are flatter and quieter.
 - Keep awake in the quick settings: stops the automatic screen lock until you switch it off (manual lock and lock before sleep still work).
 - Tests: VM checks for keyboard, lock and unlock, account creation, PIP.
 - Known: the lock screen failed to unlock in 1 of 10 VM runs (cause unknown);

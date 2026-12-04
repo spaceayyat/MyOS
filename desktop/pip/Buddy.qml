@@ -10,7 +10,8 @@ Window {
     visible: false
     color: "transparent"
 
-    Theme { id: th; dark: Sys.theme === "dark"; accentName: Sys.prefs.accent; reducedMotion: Sys.prefs.reducedMotion === true }
+    Theme { id: th; dark: Sys.theme === "dark"; accentName: Sys.prefs.accent; reducedMotion: Sys.prefs.reducedMotion === true
+            corners: Sys.prefs.corners; dockSize: Sys.prefs.dockSize }
     readonly property string mood: Sys.prefs.pipMode
     readonly property bool still: th.reducedMotion || mood === "quiet" || mood === "sleepy"
     property bool blink: false

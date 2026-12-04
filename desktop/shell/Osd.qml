@@ -11,7 +11,8 @@ Window {
     color: "transparent"
     visible: hide.running
 
-    Theme { id: th; dark: Sys.theme === "dark"; accentName: Sys.prefs.accent; reducedMotion: Sys.prefs.reducedMotion === true }
+    Theme { id: th; dark: Sys.theme === "dark"; accentName: Sys.prefs.accent; reducedMotion: Sys.prefs.reducedMotion === true
+            corners: Sys.prefs.corners; dockSize: Sys.prefs.dockSize }
     property string kind: "volume"
     readonly property bool silent: kind === "volume" && (Sys.muted || Sys.volume < 0)
     readonly property int level: kind === "volume" ? Math.max(0, Sys.volume) : Math.max(0, Hub.brightness)

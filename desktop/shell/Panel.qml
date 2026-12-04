@@ -11,7 +11,8 @@ Window {
     visible: false
     color: th.panel
 
-    Theme { id: th; dark: Sys.theme === "dark"; accentName: Sys.prefs.accent; reducedMotion: Sys.prefs.reducedMotion === true }
+    Theme { id: th; dark: Sys.theme === "dark"; accentName: Sys.prefs.accent; reducedMotion: Sys.prefs.reducedMotion === true
+            corners: Sys.prefs.corners; dockSize: Sys.prefs.dockSize }
     property date now: new Date()
     Timer { interval: 1000; repeat: true; running: true; onTriggered: win.now = new Date() }
 
@@ -22,7 +23,7 @@ Window {
         signal clicked()
         height: 30
         width: inner.width + 18
-        radius: 9
+        radius: th.radiusSmall
         anchors.verticalCenter: parent ? parent.verticalCenter : undefined
         color: active ? th.accentSoft : (area.containsMouse ? th.hover : "transparent")
         Behavior on color { ColorAnimation { duration: th.fast } }
@@ -36,7 +37,7 @@ Window {
         Icon { id: icon; anchors.centerIn: parent; size: th.iconSmall }
     }
 
-    Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: th.border }
+    Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Qt.alpha(th.border, 0.5) }
 
     Row {
         anchors.left: parent.left
@@ -58,13 +59,12 @@ Window {
                 color: th.text
             }
         }
-        Rectangle { visible: greeting.visible; width: 1; height: 18; color: th.border; anchors.verticalCenter: parent.verticalCenter }
         Text {
             id: greeting
             visible: Sys.prefs.greeting !== "" && win.width >= 1100
             anchors.verticalCenter: parent.verticalCenter
             text: Sys.prefs.greeting
-            font.family: th.fontUi; font.pixelSize: th.textBody; font.italic: true
+            font.family: th.fontUi; font.pixelSize: th.textBody
             color: th.textMuted
         }
     }
@@ -73,9 +73,9 @@ Window {
         anchors.centerIn: parent
         width: Math.min(380, win.width * 0.3)
         height: 28
-        radius: 14
-        color: searchArea.containsMouse ? th.hover : th.cardAlt
-        border.width: 1; border.color: th.border
+        radius: Math.min(14, th.radius)
+        color: searchArea.containsMouse ? th.hover : Qt.alpha(th.cardAlt, 0.55)
+        border.width: 0
         Row {
             anchors.verticalCenter: parent.verticalCenter
             x: 12; spacing: 9
@@ -109,10 +109,9 @@ Window {
                 text: Sys.batteryPercent + "%" + (Sys.batteryCharging ? " +" : "")
                 font.family: th.fontUi; font.pixelSize: 12; color: th.text
             }
-            Rectangle { width: 1; height: 18; color: th.border; anchors.verticalCenter: parent.verticalCenter }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: Qt.formatDateTime(win.now, "ddd d MMM   HH:mm")
+                text: Qt.formatDateTime(win.now, Sys.prefs.clock24 === false ? "ddd d MMM   h:mm AP" : "ddd d MMM   HH:mm")
                 font.family: th.fontUi; font.pixelSize: th.textBody; font.weight: Font.DemiBold
                 color: th.text
             }

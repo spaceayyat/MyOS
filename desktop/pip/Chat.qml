@@ -11,7 +11,8 @@ Window {
     color: "transparent"
     visible: Pip.open
 
-    Theme { id: th; dark: Sys.theme === "dark"; accentName: Sys.prefs.accent; reducedMotion: Sys.prefs.reducedMotion === true }
+    Theme { id: th; dark: Sys.theme === "dark"; accentName: Sys.prefs.accent; reducedMotion: Sys.prefs.reducedMotion === true
+            corners: Sys.prefs.corners; dockSize: Sys.prefs.dockSize }
     onVisibleChanged: if (visible) line.forceActiveFocus()
     readonly property var moodLines: ({ cheerful: "Ready when you are", quiet: "Listening quietly",
                                         sleepy: "A bit sleepy", explorer: "Let's look around" })

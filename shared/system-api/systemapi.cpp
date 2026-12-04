@@ -320,6 +320,9 @@ QVariantMap SystemApi::defaultPrefs()
             {QStringLiteral("lockMinutes"), 10},
             {QStringLiteral("nightLight"), false},
             {QStringLiteral("keepAwake"), false},
+            {QStringLiteral("corners"), QStringLiteral("round")},
+            {QStringLiteral("dockSize"), QStringLiteral("medium")},
+            {QStringLiteral("clock24"), true},
             {QStringLiteral("pipMode"), QStringLiteral("cheerful")},
             {QStringLiteral("showClock"), true},
             {QStringLiteral("showCalendar"), true},
@@ -342,6 +345,14 @@ QVariant SystemApi::normalizePref(const QString &key, const QVariant &value)
         const int v = value.toInt(&ok);
         return ok && (v == 0 || v == 5 || v == 10 || v == 30) ? QVariant(v) : QVariant();
     }
+    if (key == QLatin1String("corners")) {
+        static const QStringList v{QStringLiteral("round"), QStringLiteral("soft"), QStringLiteral("sharp")};
+        return v.contains(value.toString()) ? QVariant(value.toString()) : QVariant();
+    }
+    if (key == QLatin1String("dockSize")) {
+        static const QStringList v{QStringLiteral("small"), QStringLiteral("medium"), QStringLiteral("large")};
+        return v.contains(value.toString()) ? QVariant(value.toString()) : QVariant();
+    }
     if (key == QLatin1String("greeting")) {
         const QString v = value.toString().simplified();
         return v.size() <= 40 ? QVariant(v) : QVariant();
@@ -359,7 +370,7 @@ QVariant SystemApi::normalizePref(const QString &key, const QVariant &value)
     }
     if (key == QLatin1String("reducedMotion") || key == QLatin1String("pipEnabled")
         || key == QLatin1String("welcomeDone") || key == QLatin1String("nightLight")
-        || key == QLatin1String("keepAwake")
+        || key == QLatin1String("keepAwake") || key == QLatin1String("clock24")
         || (key.startsWith(QLatin1String("show")) && defaultPrefs().contains(key))) {
         if (value.typeId() == QMetaType::Bool)
             return value;

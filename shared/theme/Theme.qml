@@ -8,6 +8,10 @@ QtObject {
     property bool dark: true
     property string accentName: "indigo"
     property bool reducedMotion: false
+    // Looks the person can choose: corners "round" | "soft" | "sharp",
+    // dockSize "small" | "medium" | "large". Anything else falls back to the default.
+    property string corners: "round"
+    property string dockSize: "medium"
 
     // ---- brand colours ------------------------------------------------------
     readonly property color indigo:      "#4A47FF"   // the logo: VYLO blue
@@ -65,10 +69,10 @@ QtObject {
     // ---- space and shape ------------------------------------------------------------
     readonly property int space: 8
     readonly property int gap: 12
-    readonly property int radius: 18
-    readonly property int radiusSmall: 10
+    readonly property int radius: corners === "sharp" ? 4 : corners === "soft" ? 11 : 16
+    readonly property int radiusSmall: corners === "sharp" ? 3 : corners === "soft" ? 7 : 10
     readonly property int barHeight: 40
-    readonly property int dockIcon: 44
+    readonly property int dockIcon: dockSize === "small" ? 36 : dockSize === "large" ? 50 : 44
     readonly property int iconSmall: 17
 
     // ---- motion (milliseconds; zero when reduced) ------------------------------------

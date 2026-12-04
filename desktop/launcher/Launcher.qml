@@ -14,7 +14,8 @@ Window {
     color: "transparent"
     visible: Shell.launcherOpen
 
-    Theme { id: th; dark: Sys.theme === "dark"; accentName: Sys.prefs.accent; reducedMotion: Sys.prefs.reducedMotion === true }
+    Theme { id: th; dark: Sys.theme === "dark"; accentName: Sys.prefs.accent; reducedMotion: Sys.prefs.reducedMotion === true
+            corners: Sys.prefs.corners; dockSize: Sys.prefs.dockSize }
 
     // name shown, desktop-file categories that belong to it
     readonly property var groups: [
