@@ -137,7 +137,7 @@ function actions(text) {
     var parts = q.split(/\s+/)
     return allActions().filter(function (a) {
         return parts.every(function (p) { return a.words.indexOf(p) !== -1 })
-    }).slice(0, 4)
+    }).slice(0, 6)
 }
 
 // The answer line for a query, or "".

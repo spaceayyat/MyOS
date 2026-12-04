@@ -244,7 +244,7 @@ Window {
             }
             Text {
                 anchors.centerIn: parent
-                visible: grid.count === 0
+                visible: grid.count === 0 && !quick.visible
                 text: search.text !== "" ? "Nothing matches “" + search.text + "”" : "Nothing here yet"
                 font.family: th.fontUi; font.pixelSize: th.textBody; color: th.textMuted
             }
