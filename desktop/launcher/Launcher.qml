@@ -107,8 +107,8 @@ Window {
             font.family: th.fontUi; font.pixelSize: th.textBody
             selectByMouse: true
             background: Rectangle {
-                radius: 18; color: th.cardAlt
-                border.width: 1; border.color: search.activeFocus ? th.accent : th.border
+                radius: height / 2; color: th.cardAlt
+                border.width: search.activeFocus ? 1 : 0; border.color: th.accent
             }
             onTextChanged: grid.currentIndex = 0
             Keys.onEscapePressed: Shell.closeAll()
@@ -134,13 +134,19 @@ Window {
                     required property int index
                     width: categories.width; height: 34; radius: th.radiusSmall
                     readonly property bool current: win.group === index && search.text === ""
-                    color: current ? th.accent : (categoryArea.containsMouse ? th.hover : "transparent")
+                    color: current ? th.accentSoft : (categoryArea.containsMouse ? th.hover : "transparent")
                     Behavior on color { ColorAnimation { duration: th.fast } }
+                    Rectangle {
+                        visible: parent.current
+                        x: 0; anchors.verticalCenter: parent.verticalCenter
+                        width: 3; height: 18; radius: 2; color: th.accent
+                    }
                     Text {
-                        x: 12; anchors.verticalCenter: parent.verticalCenter
+                        x: 14; anchors.verticalCenter: parent.verticalCenter
                         text: modelData.name
                         font.family: th.fontUi; font.pixelSize: th.textBody
-                        color: parent.current ? th.accentText : th.text
+                        font.weight: parent.current ? Font.DemiBold : Font.Normal
+                        color: th.text
                     }
                     MouseArea {
                         id: categoryArea; anchors.fill: parent; hoverEnabled: true
