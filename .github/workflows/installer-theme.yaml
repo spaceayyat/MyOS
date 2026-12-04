@@ -1,0 +1,45 @@
+# Checks the installer theme against the real web installer in Fedora 44.
+name: Installer theme
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [vylo]
+    paths:
+      - ".github/workflows/installer-theme.yaml"
+      - "image/config/rootfs-vylo/usr/share/vylo/installer/**"
+      - "image/config/rootfs-vylo/usr/libexec/vylo/installer-theme"
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: Apply the VYLO theme
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Theme the real installer in Fedora 44 and ask its web server
+        run: |
+          cat > "$RUNNER_TEMP/probe.sh" <<'PROBE'
+          set -euo pipefail
+          dnf install -y --allowerasing anaconda-webui fedora-release fedora-release-identity-basic \
+            fedora-logos python3 curl >/dev/null
+          cp --remove-destination /usr/lib/os-release /etc/os-release
+          cp -a image/config/rootfs-vylo/usr/share/vylo /usr/share/
+          python3 image/config/rootfs-vylo/usr/libexec/vylo/installer-theme \
+            --background image/config/rootfs/usr/share/wallpapers/vylo/cosmos-indigo.jpg
+          # Start the web server exactly the way the installer does.
+          /usr/libexec/anaconda/cockpit-coproc-wrapper.sh 127.0.0.1 &
+          sleep 5
+          curl -fsS --compressed -o /tmp/served.css http://127.0.0.1/cockpit/static/branding.css
+          cmp /tmp/served.css /etc/cockpit/branding/branding.css
+          for f in logo.png background.jpg; do
+            curl -fsS -o "/tmp/$f" "http://127.0.0.1/cockpit/static/$f"
+            cmp "/tmp/$f" "/etc/cockpit/branding/$f"
+          done
+          echo "PASS: the installer serves the VYLO style sheet, logo and background"
+          PROBE
+          docker run --rm -v "$PWD:/work:ro" -v "$RUNNER_TEMP/probe.sh:/probe.sh:ro" -w /work \
+            registry.fedoraproject.org/fedora:44 bash /probe.sh

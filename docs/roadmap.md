@@ -9,7 +9,15 @@ recorded manual check shows it.
 - Boot tests: BIOS, UEFI, UEFI Secure Boot (QEMU).
 - Scripted installation tests, plain and LUKS, with login and reboot.
 
+## Done in 0.4.0 preview (vylo branch)
+
+- VYLO desktop, themed installer, accounts and lock screen, quick settings,
+  wallpapers, terminal tools, PIP shipped with the image (off by default).
+
 ## Next
+
+0. Find the rare lock-screen unlock failure; join Wi-Fi and pair Bluetooth from
+   the quick panel; night light; first-run guide; Spaces; Pulse; Playground.
 
 1. Test the graphical installer, then real hardware.
 2. Branding: boot splash, GRUB theme, login screen, welcome app, and a review of

@@ -33,7 +33,19 @@ case "${kiwi_profiles:-}" in
         if command -v gtk-update-icon-cache >/dev/null; then
             gtk-update-icon-cache --force /usr/share/icons/hicolor
         fi
-        chmod 0755 /usr/libexec/vylo/live-setup
+        chmod 0755 /usr/libexec/vylo/live-setup /usr/libexec/vylo/installer-theme \
+            /usr/libexec/vylo/os-name /usr/bin/vylo \
+            /usr/libexec/vylo/greeter-compositor /usr/libexec/vylo/keyboard-env \
+            /usr/bin/vylo-lock /usr/bin/vylo-screenshot /usr/bin/vylo-idle \
+            /usr/libexec/vylo/install-pip
+        # PIP comes with the system as its own package, so it can be removed.
+        # It stays off until someone switches it on.
+        /usr/libexec/vylo/install-pip /usr/share/vylo-build
+        rm -r /usr/share/vylo-build
+        # The installer and the system carry VYLO's name and look.
+        /usr/libexec/vylo/os-name
+        /usr/libexec/vylo/installer-theme
+        systemctl enable vylo-os-name.service
         # labwc ships its own plain session; only the VYLO one belongs here.
         rm -f /usr/share/wayland-sessions/labwc.desktop
         systemctl enable vylo-live.service

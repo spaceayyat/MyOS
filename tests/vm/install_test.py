@@ -61,6 +61,14 @@ def run_stage(command, out: pathlib.Path, luks: bool, timeout: int,
                     type_line(sock, "")  # choose the only user
                     time.sleep(5)
                     type_line(sock, USER_PASSWORD)
+                elif record == "VYLOTEST-REQUEST unlock":
+                    boot_test.qmp(sock, "screendump", format="png",
+                                  filename=str(out / "lock-screen.png"))
+                    type_line(sock, USER_PASSWORD)
+                    # What the lock screen says about what was typed.
+                    time.sleep(1)
+                    boot_test.qmp(sock, "screendump", format="png",
+                                  filename=str(out / "lock-typed.png"))
                 elif record == "VYLOTEST-SHOT":
                     boot_test.qmp(sock, "screendump", format="png",
                                   filename=str(out / "desktop.png"))

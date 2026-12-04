@@ -26,7 +26,9 @@ EDITIONS = {
     "plasma": COMMON,
     "vylo": COMMON | {"no-firefox", "vylo-session-parts",
                       "pointer-drawn-by-desktop", "installer-starts",
-                      "installer-stays"},
+                      "installer-stays", "vylo-name",
+                      "installer-theme",
+                      "terminal-extras", "pip-ready"},
 }
 
 # Installation test (tests/vm/install_test.py).
@@ -41,9 +43,19 @@ INSTALLED = frozenset({
 })
 
 
+# Extra checks of the installed system, per edition.
+INSTALLED_EXTRA = {
+    "vylo": frozenset({"greeter-keyboard", "session-keyboard", "screen-locks",
+                       "screen-unlocks", "account-create",
+                       "idle-lock", "pip-installed", "pip-off", "pip-on",
+                       "pip-quits", "pip-removable"}),
+}
+
+
 def required(edition: str, stage: str = "live") -> frozenset:
-    return {"live": EDITIONS[edition], "install": INSTALL,
-            "installed": INSTALLED}[stage]
+    if stage == "installed":
+        return INSTALLED | INSTALLED_EXTRA.get(edition, frozenset())
+    return {"live": EDITIONS[edition], "install": INSTALL}[stage]
 
 
 FATAL = ("Kernel panic", "You are in emergency mode",
@@ -96,6 +108,7 @@ def evaluate(serial: str, mode: str, edition: str,
                 "VYLOTEST-REQUEST install", "VYLOTEST-INSTALLERSHOT"):
             continue
         elif stage == "installed" and line in ("VYLOTEST-REQUEST login",
+                                              "VYLOTEST-REQUEST unlock",
                                               "VYLOTEST-REBOOT"):
             continue
         elif stage == "installed" and line == "VYLOTEST-REBOOTED":

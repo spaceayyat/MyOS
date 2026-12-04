@@ -10,6 +10,8 @@ class ShellState : public QObject
     Q_PROPERTY(bool launcherOpen READ launcherOpen WRITE setLauncherOpen NOTIFY launcherOpenChanged)
     Q_PROPERTY(bool welcomeOpen READ welcomeOpen WRITE setWelcomeOpen NOTIFY welcomeOpenChanged)
     Q_PROPERTY(bool flyoutOpen READ flyoutOpen WRITE setFlyoutOpen NOTIFY flyoutOpenChanged)
+    // The desktop's right-click menu.
+    Q_PROPERTY(bool menuOpen READ menuOpen WRITE setMenuOpen NOTIFY menuOpenChanged)
 
 public:
     using QObject::QObject;
@@ -31,8 +33,10 @@ public:
             return;
         m_launcher = open;
         emit launcherOpenChanged();
-        if (open)
+        if (open) {
             setFlyoutOpen(false);
+            setMenuOpen(false);
+        }
     }
     void setFlyoutOpen(bool open)
     {
@@ -40,16 +44,34 @@ public:
             return;
         m_flyout = open;
         emit flyoutOpenChanged();
-        if (open)
+        if (open) {
             setLauncherOpen(false);
+            setMenuOpen(false);
+        }
+    }
+    bool menuOpen() const { return m_menu; }
+    void setMenuOpen(bool open)
+    {
+        if (open == m_menu)
+            return;
+        m_menu = open;
+        emit menuOpenChanged();
+        if (open) {
+            setLauncherOpen(false);
+            setFlyoutOpen(false);
+        }
     }
     Q_INVOKABLE void closeAll()
     {
         setLauncherOpen(false);
         setFlyoutOpen(false);
+        setMenuOpen(false);
     }
 
 signals:
+    void menuOpenChanged();
+    // A media key changed the "volume" or the "brightness".
+    void osdRequested(const QString &kind);
     void launcherOpenChanged();
     void welcomeOpenChanged();
     void flyoutOpenChanged();
@@ -58,4 +80,5 @@ private:
     bool m_launcher = false;
     bool m_flyout = false;
     bool m_welcome = false;
+    bool m_menu = false;
 };

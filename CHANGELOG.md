@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.4.0 (preview, unreleased)
+
+VYLO edition with its own Qt 6 / QML desktop, on the `vylo` branch.
+
+- Desktop: top bar, Orbit Dock, launcher, widgets, notifications, quick settings
+  (Wi-Fi, Bluetooth, do not disturb, theme, volume, brightness), desktop
+  right-click menu, volume and brightness popup, Settings (Appearance,
+  Wallpaper, Widgets, PIP, Accounts, System, Shortcuts, About).
+- Blue by default; the accent colour changes the logo, wallpaper and terminal.
+- Five wallpapers at 2560x1440, enlarged with Real-ESRGAN (originals ~735 px).
+- Accounts: login screen with show-password and user switching, keyboard layout
+  carried into the greeter and session, screen lock (10 minutes by default,
+  changeable), `vylo password`, `vylo user`, `vylo keyboard`.
+- Installer themed in VYLO colours.
+- Terminal: VYLO colours, prompt, `fastfetch` logo, `vylo` command.
+- PIP is installed with VYLO (signed package, off by default, removable) and
+  offered in the first-start window.
+- Everyday apps: LibreOffice, media players, camera, clocks, printer, firewall
+  and disk tools.
+- Tests: VM checks for keyboard, lock and unlock, account creation, PIP.
+- Known: the lock screen failed to unlock in 1 of 10 VM runs (cause unknown);
+  the graphical installer and real hardware are untested.
+
 ## 0.3.0 (preview)
 
 First preview release: `v0.3.0-preview.1`.

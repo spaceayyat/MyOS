@@ -6,8 +6,9 @@
 
 ## Get and verify the ISO
 
-Download from the [Releases page](https://github.com/spaceayyat/MyOS/releases),
-including `SHA256SUMS`. ISOs over 2 GB are split into parts; join those first.
+Download from the [Releases page](https://github.com/spaceayyat/MyOS/releases)
+when one exists, including `SHA256SUMS`. Until then, take `VYLO-ISO-vylo` from
+a successful run in the [Actions tab](https://github.com/spaceayyat/MyOS/actions). ISOs over 2 GB are split into parts; join those first.
 
 Linux:
 

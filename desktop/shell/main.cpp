@@ -19,6 +19,7 @@
 #include <QUrl>
 
 #include "appicons.h"
+#include "controls.h"
 #include "notifications.h"
 #include "shellstate.h"
 #include "systemapi.h"
@@ -80,6 +81,10 @@ int main(int argc, char *argv[])
 
     if (app.arguments().contains(QStringLiteral("--launcher")))
         return sendToRunningShell("launcher");
+    // "vylo-shell --osd volume|brightness" shows the new level on screen.
+    const int osd = app.arguments().indexOf(QStringLiteral("--osd"));
+    if (osd >= 0)
+        return sendToRunningShell("osd-" + app.arguments().value(osd + 1).toUtf8());
 
     // Application icons: Papirus ships in the VYLO image.
     if (QIcon::themeName().isEmpty() || QIcon::themeName() == QLatin1String("hicolor"))
@@ -91,6 +96,7 @@ int main(int argc, char *argv[])
 
     Windows windows;
     Notifications notifications;
+    Controls controls;
     if (!notifications.start())
         QTextStream(stderr) << "vylo-shell: another notification service is running\n";
 
@@ -102,8 +108,11 @@ int main(int argc, char *argv[])
     QObject::connect(&control, &QLocalServer::newConnection, &state, [&control, &state] {
         QLocalSocket *client = control.nextPendingConnection();
         QObject::connect(client, &QLocalSocket::readyRead, &state, [client, &state] {
-            if (client->readAll() == "launcher")
+            const QByteArray command = client->readAll();
+            if (command == "launcher")
                 state.setLauncherOpen(!state.launcherOpen());
+            else if (command == "osd-volume" || command == "osd-brightness")
+                emit state.osdRequested(QString::fromLatin1(command.mid(4)));
         });
         QObject::connect(client, &QLocalSocket::disconnected, client, &QObject::deleteLater);
     });
@@ -114,13 +123,14 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("Shell"), &state);
     engine.rootContext()->setContextProperty(QStringLiteral("Windows"), &windows);
     engine.rootContext()->setContextProperty(QStringLiteral("Notices"), &notifications);
+    engine.rootContext()->setContextProperty(QStringLiteral("Hub"), &controls);
 
     // Load order is stacking order within a layer.
     const QStringList files = {QStringLiteral("Wallpaper"), QStringLiteral("Widgets"),
                                QStringLiteral("Panel"), QStringLiteral("Dock"),
                                QStringLiteral("Launcher"), QStringLiteral("Flyout"),
                                QStringLiteral("Toasts"),
-                               QStringLiteral("Welcome")};
+                               QStringLiteral("Welcome"), QStringLiteral("Osd")};
     for (const QString &file : files)
         engine.load(QUrl(QStringLiteral("qrc:/vylo/shell/%1.qml").arg(file)));
 
@@ -178,6 +188,10 @@ int main(int argc, char *argv[])
             configureLayer(window, LayerWindow::LayerOverlay, L(A::AnchorTop) | A::AnchorRight, 0,
                            QStringLiteral("vylo-toasts"), KI::KeyboardInteractivityNone,
                            QMargins(0, 8, 10, 0));
+        } else if (name == QLatin1String("osd")) {
+            configureLayer(window, LayerWindow::LayerOverlay, L(A::AnchorBottom), 0,
+                           QStringLiteral("vylo-osd"), KI::KeyboardInteractivityNone,
+                           QMargins(0, 0, 0, 24));
         } else if (name == QLatin1String("flyout")) {
             configureLayer(window, LayerWindow::LayerTop, L(A::AnchorTop) | A::AnchorRight, 0,
                            QStringLiteral("vylo-flyout"), KI::KeyboardInteractivityOnDemand,
@@ -191,6 +205,8 @@ int main(int argc, char *argv[])
         state.setLauncherOpen(true);
     else if (preview == QLatin1String("flyout"))
         state.setFlyoutOpen(true);
+    else if (preview == QLatin1String("menu"))
+        state.setMenuOpen(true);
 
     // The welcome window: always on the live image, once on an installed one.
     const bool firstStart = system.live() || !system.prefs().value(QStringLiteral("welcomeDone")).toBool();

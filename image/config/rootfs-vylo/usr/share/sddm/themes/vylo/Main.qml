@@ -7,12 +7,23 @@ Rectangle {
     id: root
     width: 1280
     height: 800
-    color: "#05030c"
+    color: "#03040c"
 
     property string message: ""
+    property var names: []
+    property bool reveal: false
+
+    function nextUser() {
+        if (names.length < 2)
+            return
+        user.text = names[(names.indexOf(user.text) + 1) % names.length]
+        password.text = ""
+        root.message = ""
+        password.forceActiveFocus()
+    }
     property int session: sessionModel.lastIndex
     readonly property color accent: config.accent ? config.accent : "#4A47FF"
-    readonly property color glowText: "#d9d6ff"
+    readonly property color glowText: "#d6dbff"
     readonly property real unit: Math.max(0.8, Math.min(1.4, height / 900))
 
     function login() {
@@ -27,6 +38,7 @@ Rectangle {
         target: sddm
         function onLoginFailed() {
             password.text = ""
+            root.reveal = false
             root.message = "That password did not work. Try again."
             shake.start()
             password.forceActiveFocus()
@@ -43,7 +55,12 @@ Rectangle {
     Repeater {
         model: userModel
         delegate: Item {
-            Component.onCompleted: if (user.text === "" && index === 0) user.text = model.name
+            Component.onCompleted: {
+                root.names = root.names.concat([model.name])
+                // The person who signed in last, otherwise the first account.
+                if (model.name === userModel.lastUser || user.text === "")
+                    user.text = model.name
+            }
         }
     }
 
@@ -57,10 +74,10 @@ Rectangle {
         anchors.fill: parent
         gradient: Gradient {
             orientation: Gradient.Horizontal
-            GradientStop { position: 0.0; color: "#f005030c" }
-            GradientStop { position: 0.38; color: "#b005030c" }
-            GradientStop { position: 0.7; color: "#1005030c" }
-            GradientStop { position: 1.0; color: "#3005030c" }
+            GradientStop { position: 0.0; color: "#f003040c" }
+            GradientStop { position: 0.38; color: "#b003040c" }
+            GradientStop { position: 0.7; color: "#1003040c" }
+            GradientStop { position: 1.0; color: "#3003040c" }
         }
     }
 
@@ -103,13 +120,14 @@ Rectangle {
                 spacing: 14
                 Rectangle {
                     width: 56; height: 56; radius: 28
-                    color: "#99100a26"
+                    color: "#990a0e26"
                     border.width: 2; border.color: root.accent
                     Text {
                         anchors.centerIn: parent
                         text: user.text === "" ? "?" : user.text.charAt(0).toUpperCase()
                         font.family: "Inter"; font.pixelSize: 22; font.weight: Font.DemiBold; color: "#ffffff"
                     }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.nextUser() }
                 }
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
@@ -120,7 +138,7 @@ Rectangle {
                         padding: 0
                         color: "#ffffff"
                         placeholderText: "User name"
-                        placeholderTextColor: "#8f88b8"
+                        placeholderTextColor: "#888eb8"
                         font.family: "Inter"; font.pixelSize: 20; font.weight: Font.DemiBold
                         background: Rectangle {
                             color: "transparent"
@@ -129,7 +147,10 @@ Rectangle {
                         KeyNavigation.tab: password
                         onAccepted: password.forceActiveFocus()
                     }
-                    Text { text: "Welcome back"; font.family: "Inter"; font.pixelSize: 12; color: "#a99fd0" }
+                    Text {
+                        text: root.names.length > 1 ? "Click the circle to switch person" : "Welcome back"
+                        font.family: "Inter"; font.pixelSize: 12; color: "#9fa6d0"
+                    }
                 }
             }
 
@@ -146,20 +167,30 @@ Rectangle {
                 TextField {
                     id: password
                     anchors.fill: parent
-                    leftPadding: 22; rightPadding: 62
+                    leftPadding: 22; rightPadding: 112
                     focus: true
-                    echoMode: TextInput.Password
+                    echoMode: root.reveal ? TextInput.Normal : TextInput.Password
                     color: "#ffffff"
                     placeholderText: "Password"
-                    placeholderTextColor: "#a99fd0"
+                    placeholderTextColor: "#9fa6d0"
                     font.family: "Inter"; font.pixelSize: 15
                     background: Rectangle {
-                        radius: 26; color: "#b30d0920"
+                        radius: 26; color: "#b3090c20"
                         border.width: password.activeFocus ? 2 : 1
-                        border.color: password.activeFocus ? root.accent : "#4da9a0ff"
+                        border.color: password.activeFocus ? root.accent : "#4da0adff"
                     }
                     KeyNavigation.tab: user
                     onAccepted: root.login()
+                }
+                // Seeing the password helps spot a wrong keyboard layout.
+                Text {
+                    anchors.right: parent.right; anchors.rightMargin: 56; anchors.verticalCenter: parent.verticalCenter
+                    text: root.reveal ? "Hide" : "Show"
+                    font.family: "Inter"; font.pixelSize: 12; color: "#c8d0ff"
+                    MouseArea {
+                        anchors.fill: parent; anchors.margins: -8; cursorShape: Qt.PointingHandCursor
+                        onClicked: { root.reveal = !root.reveal; password.forceActiveFocus() }
+                    }
                 }
                 Rectangle {
                     anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter

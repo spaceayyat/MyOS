@@ -160,7 +160,7 @@ Window {
                 Rectangle {
                     visible: Sys.isPinned(cell.modelData.id)
                     anchors.right: parent.right; anchors.rightMargin: 12; y: 10
-                    width: 6; height: 6; radius: 3; color: th.cyan
+                    width: 6; height: 6; radius: 3; color: th.highlight
                 }
                 MouseArea {
                     id: cellArea; anchors.fill: parent; hoverEnabled: true
@@ -188,13 +188,13 @@ Window {
                 anchors.verticalCenter: parent.verticalCenter
                 text: win.armed === "" ? "Right-click an app to pin it to the dock" : "Click again to confirm"
                 font.family: th.fontUi; font.pixelSize: th.textSmall
-                color: win.armed === "" ? th.textMuted : th.cyan
+                color: win.armed === "" ? th.textMuted : th.highlight
             }
             Row {
                 anchors.right: parent.right
                 spacing: 6
                 Repeater {
-                    model: ["suspend", "logout", "reboot", "poweroff"]
+                    model: ["lock", "suspend", "logout", "reboot", "poweroff"]
                     delegate: Rectangle {
                         required property string modelData
                         width: 34; height: 34; radius: th.radiusSmall
@@ -206,7 +206,8 @@ Window {
                             id: powerArea; anchors.fill: parent; hoverEnabled: true
                             // Two clicks, so a stray one cannot shut the machine down.
                             onClicked: {
-                                if (win.armed === parent.modelData) { Shell.closeAll(); Sys.power(parent.modelData) }
+                                // Locking is harmless, so one click is enough.
+                                if (win.armed === parent.modelData || parent.modelData === "lock") { Shell.closeAll(); Sys.power(parent.modelData) }
                                 else { win.armed = parent.modelData; disarm.restart() }
                             }
                         }

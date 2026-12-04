@@ -1,4 +1,11 @@
-# Handoff: end of phase 1, start of phase 2 (customization)
+# Handoff
+
+> **Update 2026-12-04.** `vylo` is the working branch (58+ commits ahead of
+> `main`). Last full build passed: run 46268066908, all boot and install tests.
+> No release exists: pushing tags is refused from the build workspace, so the
+> owner publishes one on GitHub. The sections below are the older phase-1 notes.
+
+# Phase 1 notes (written 2026-11-26)
 
 Written 2026-11-26. Check it against the code and the latest workflow runs.
 

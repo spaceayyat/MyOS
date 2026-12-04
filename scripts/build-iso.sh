@@ -2,7 +2,8 @@
 # Build the VYLO live ISO with KIWI.
 #
 # Needs: root on Fedora 44 (host, VM or privileged container) and the desktop
-# already built by scripts/build-desktop.sh. scripts/build-in-container.sh does
+# already built by scripts/build-desktop.sh (the vylo edition also needs
+# scripts/build-pip.sh build/pip). scripts/build-in-container.sh does
 # all of this for you with Docker or Podman.
 #   dnf install -y kiwi kiwi-systemdeps distribution-gpg-keys
 # Usage: sudo [VYLO_EDITION=gnome|plasma|vylo] scripts/build-iso.sh   (default gnome)
@@ -43,6 +44,14 @@ cp -- "${VYLO_ROOT}/image/kiwi/config.xml" "${VYLO_ROOT}/image/kiwi/config.sh" "
 cp -a -- "${VYLO_ROOT}/image/config/rootfs/." "${description}/root/"
 cp -a -- "${VYLO_ROOT}/image/config/rootfs-${edition}/." "${description}/root/"
 cp -a -- "${stage}/." "${description}/root/"
+if [[ "${edition}" == vylo ]]; then
+  # config.sh installs this package and then removes the directory.
+  pip="${VYLO_ROOT}/build/pip"
+  [[ -f "${pip}/pip-signing.pub" ]] \
+    || die "PIP not built. Run scripts/build-pip.sh build/pip first."
+  mkdir -p "${description}/root/usr/share/vylo-build"
+  cp -- "${pip}"/vylo-pip-*.rpm "${pip}/pip-signing.pub" "${description}/root/usr/share/vylo-build/"
+fi
 sed -i "s|@ROOT@|${VYLO_ROOT}|g" "${description}/config.xml"
 
 info "Running KIWI (this downloads packages and can take a while)"

@@ -81,6 +81,10 @@ check system-update timeout 900 dnf -y upgrade --refresh curl ca-certificates he
 
 # Real login: the host types the password into the login screen.
 sleep 20
+if [[ "${edition}" == vylo ]]; then
+  # The login screen types with the layout chosen at installation.
+  check greeter-keyboard wait_for 60 pgrep -af 'weston.*--config=.*vylo-greeter.ini'
+fi
 echo "VYLOTEST-REQUEST login"
 check login wait_for 180 pgrep -u tester -x "${shell}"
 echo "VYLOTEST-FACT avc-denials $(journalctl -b --no-pager -q _AUDIT_TYPE_NAME=AVC 2>/dev/null | grep -c denied)"
@@ -88,6 +92,56 @@ echo "VYLOTEST-FACT failed-units $(systemctl --failed --plain --no-legend | awk 
 sleep 40
 echo "VYLOTEST-SHOT"
 sleep 15
+if [[ "${edition}" == vylo ]]; then
+  compositor="$(pgrep -u tester -x labwc | head -1)"
+  session_env() { tr '\0' '\n' <"/proc/$(pgrep -u tester -x vylo-shell | head -1)/environ" | grep -m1 "^$1="; }
+  check session-keyboard bash -c "tr '\0' '\n' </proc/${compositor}/environ | grep -x XKB_DEFAULT_LAYOUT=us"
+  # Lock the screen, then unlock it by typing the account's password.
+  runuser -u tester -- env "$(session_env WAYLAND_DISPLAY)" "$(session_env XDG_RUNTIME_DIR)" vylo-lock
+  check idle-lock bash -c 'pgrep -u tester -af swayidle | grep -q "timeout 600 vylo-lock"'
+  check screen-locks wait_for 30 pgrep -u tester -x swaylock
+  sleep 5
+  echo "VYLOTEST-REQUEST unlock"
+  check screen-unlocks wait_for 60 bash -c '! pgrep -u tester -x swaylock'
+  if pgrep -u tester -x swaylock >/dev/null; then
+    # Still locked: say what the lock screen and the password check logged.
+    echo "VYLOTEST-FACT unlock-context $(ps -o pid=,label=,stat=,cmd= -C swaylock | cut -c1-160 | tr '\n' ';')"
+    journalctl -b --no-pager -q -o cat 2>/dev/null |
+      grep -iE 'swaylock|unix_chkpwd|pam_unix|pam_faillock|avc:' | tail -n 15 |
+      sed 's/^/VYLOTEST-FACT unlock-log /'
+  fi
+  # A new account made the way `vylo user add` makes it can be given a password.
+  check account-create bash -c 'useradd --create-home friend && echo "friend:friend0pass1" | chpasswd && [[ $(getent shadow friend | cut -d: -f2) == \$* ]] && userdel -r friend && echo created-and-removed'
+  # PIP: part of the installation, off until switched on, and removable.
+  as_tester() {
+    runuser -u tester -- env "$(session_env WAYLAND_DISPLAY)" "$(session_env XDG_RUNTIME_DIR)" \
+      QT_QPA_PLATFORM=wayland "$@"
+  }
+  # Saves the switch the way Settings does: by replacing the config file.
+  pip_switch() {
+    as_tester python3 -c 'import configparser, os, pathlib, sys
+path = pathlib.Path.home() / ".config/vylo/vylo.conf"
+path.parent.mkdir(parents=True, exist_ok=True)
+conf = configparser.ConfigParser(interpolation=None)
+conf.optionxform = str
+conf.read(path)
+if not conf.has_section("prefs"):
+    conf.add_section("prefs")
+conf.set("prefs", "pipEnabled", sys.argv[1])
+with open(f"{path}.new", "w") as out:
+    conf.write(out, space_around_delimiters=False)
+os.replace(f"{path}.new", path)' "$1"
+  }
+  check pip-installed rpm -q vylo-pip
+  check pip-off bash -c '! pgrep -x vylo-pip && echo "not running"'
+  pip_switch true
+  as_tester vylo-pip --autostart >/dev/null 2>&1 &
+  sleep 10
+  check pip-on pgrep -u tester -x vylo-pip
+  pip_switch false
+  check pip-quits wait_for 30 bash -c '! pgrep -x vylo-pip'
+  check pip-removable bash -c 'dnf -y remove vylo-pip && ! command -v vylo-pip && rpm -q layer-shell-qt grim libnotify xdg-utils'
+fi
 echo persisted > "${marker}"; sync
 echo "VYLOTEST-REBOOT"
 systemctl reboot

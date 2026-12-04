@@ -48,6 +48,8 @@ a black screen, draws everything in software. To force that anywhere, add
 
 ## Installing
 
+The installer carries the VYLO name, mark and colours.
+
 1. Start the live image and choose **Install VYLO** in the welcome window.
 2. Follow the installer: language, disk (with optional encryption) and your
    user account.
@@ -56,17 +58,70 @@ a black screen, draws everything in software. To force that anywhere, add
 Each accent colour has its own space wallpaper. See
 [assets/wallpapers](assets/wallpapers/README.md) about their licence.
 
+## Quick settings and the desktop
+
+- Click the right end of the top bar: Wi-Fi, Bluetooth, do not disturb, dark
+  theme, volume, brightness, screenshot, Settings and lock. A switch for
+  hardware the computer does not have says "Not found"
+- Right-click the desktop to change the wallpaper, open the terminal or files,
+  take a screenshot, open Settings or lock
+- Volume and brightness keys show the new level on screen
+- Settings → Wallpaper also offers the JPEG and PNG files in your Pictures folder
+- Settings → Accounts sets how long until the screen locks
+- Settings → Shortcuts lists the keyboard shortcuts
+
+## Accounts, locking and everyday use
+
+- **Settings → Accounts:** change your password, lock the screen, see saved
+  passwords, or add a person
+- **Settings → System:** Wi-Fi, network, sound, Bluetooth, displays, printers,
+  software, disks, firewall and system monitor
+- An installed system locks after 10 minutes without input (changeable). The live image has
+  no password, so it does not lock
+- Included apps: LibreOffice Writer, Calc and Impress, video and music players,
+  camera and clocks
+
+| Shortcut | Does |
+| --- | --- |
+| `Super` + `Space` | Launcher |
+| `Super` + `Enter` | Terminal |
+| `Super` + `E` | Files |
+| `Super` + `I` | Settings |
+| `Super` + `L` | Lock the screen |
+| `Super` + `Left` / `Right` / `Up` | Snap left, snap right, maximise |
+| `Super` + `Q` | Close the window |
+| `Print` / `Shift` + `Print` | Screenshot of the screen or an area |
+
+| Accounts | System |
+| --- | --- |
+| ![Accounts](docs/screenshots/vylo-accounts.png) | ![System](docs/screenshots/vylo-system.png) |
+
+## Terminal
+
+The VYLO terminal has its own colours and prompt, and `fastfetch` shows the VYLO
+logo. The `vylo` command changes the look without opening Settings:
+
+```bash
+vylo info                # about this computer
+vylo accent rose         # indigo, lilac, cyan, rose or amber
+vylo wallpaper deep-void
+vylo theme light
+vylo password            # change your password
+vylo user add sam        # add a person (--admin lets them use sudo)
+vylo keyboard fr         # keyboard layout
+vylo update              # system packages and Flatpak apps
+```
+
 ## PIP (optional)
 
 ![PIP helping](docs/screenshots/vylo-pip.png)
 
-PIP is a small helper that sits in the corner. He is not on the ISO. Install him
-only if you want him:
+PIP is a small helper that sits in the corner. He is installed with VYLO and
+stays off until you want him: turn him on in the setup window shown after
+installing, or later in Settings. While he is off, nothing of him runs.
 
 ```bash
-sudo dnf install ./vylo-pip-*.rpm   # from a "PIP package" run on the Actions tab
-vylo-pip                            # or switch him on in Settings
-sudo dnf remove vylo-pip            # removes him completely
+sudo dnf remove vylo-pip   # removes him completely
 ```
 
 Type things like `open files`, `open github.com`, `search moon phases`,
@@ -74,12 +129,15 @@ Type things like `open files`, `open github.com`, `search moon phases`,
 `note buy tea`, `12 * 7`, `screenshot` or `open downloads`.
 He asks before downloading or shutting down, never runs terminal commands and
 never opens what he downloads. He understands set phrases (it is not an AI). He
-runs as your user and is not sandboxed. The package is not signed yet.
+runs as your user and is not sandboxed. The copy on the ISO is signed with a
+one-time key made during the build, so it can be checked while the image is
+made; there is no PIP update repository, and packages downloaded from the
+Actions tab are signed the same way.
 
 ## Not built yet
 
-Wi-Fi and Bluetooth controls in the desktop (the Network and Bluetooth apps are
-included), movable widgets, themes you can export, the connected-star view in
+Joining a Wi-Fi network or pairing a Bluetooth device from the quick panel
+(Settings opens the tools for that), movable widgets, themes you can export, the connected-star view in
 the launcher, Spaces, the Pulse monitor and a first-run guide. Space Grotesk, the planned heading font, is not packaged by Fedora, so
 headings use Inter unless you install it.
 

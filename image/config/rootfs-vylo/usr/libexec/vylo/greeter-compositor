@@ -1,0 +1,28 @@
+#!/bin/sh
+# Starts the login screen's compositor (Fedora's usual Weston command) with the
+# computer's keyboard layout. Weston ignores the XKB environment variables and
+# assumes "us", so the layout goes into a small weston.ini.
+command_line="$(cat /usr/lib/sddm/sddm.conf.d/*.conf 2>/dev/null \
+    | sed -n 's/^CompositorCommand=//p' | tail -n 1)"
+[ -n "$command_line" ] || command_line="weston --shell=kiosk"
+
+eval "$(/usr/libexec/vylo/keyboard-env)"
+case "$command_line" in
+    *--config*) ;;
+    weston*)
+        if [ -n "${XKB_DEFAULT_LAYOUT:-}" ]; then
+            ini="${XDG_RUNTIME_DIR:-/tmp}/vylo-greeter.ini"
+            {
+                echo "[keyboard]"
+                echo "keymap_layout=$XKB_DEFAULT_LAYOUT"
+                [ -n "${XKB_DEFAULT_MODEL:-}" ] && echo "keymap_model=$XKB_DEFAULT_MODEL"
+                [ -n "${XKB_DEFAULT_VARIANT:-}" ] && echo "keymap_variant=$XKB_DEFAULT_VARIANT"
+                [ -n "${XKB_DEFAULT_OPTIONS:-}" ] && echo "keymap_options=$XKB_DEFAULT_OPTIONS"
+                echo "[libinput]"
+                echo "enable-tap=true"
+            } >"$ini" && command_line="$command_line --config=$ini"
+        fi ;;
+esac
+# Word splitting is intended: this is a command line.
+# shellcheck disable=SC2086
+exec $command_line

@@ -44,7 +44,7 @@ Item {
 
             // the dark body, lit along its upper edge
             g = c.createRadialGradient(48, 66, 4, 48, 50, 29)
-            g.addColorStop(0, "#07040f"); g.addColorStop(0.72, "#140c2b"); g.addColorStop(1, tint(1))
+            g.addColorStop(0, "#04060f"); g.addColorStop(0.72, "#0c122b"); g.addColorStop(1, tint(1))
             c.fillStyle = g
             c.beginPath(); c.arc(48, 50, 28, 0, Math.PI * 2); c.fill()
             c.lineWidth = 2; c.strokeStyle = pale(0.95)

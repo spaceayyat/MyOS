@@ -37,6 +37,7 @@ add_custom_command(
 
 qt_add_executable(vylo-shell main.cpp shellstate.h appicons.h
     windows.cpp windows.h notifications.cpp notifications.h
+    controls.cpp controls.h
     ${TOPLEVEL}-protocol.c ${TOPLEVEL}-client-protocol.h)
 target_include_directories(vylo-shell PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 
@@ -50,6 +51,7 @@ qt_add_resources(vylo-shell shell_qml
         Flyout.qml
         Toasts.qml
         Welcome.qml
+        Osd.qml
         ${VYLO_SHARED_QML}
         ${VYLO_ICONS}
 )
@@ -63,5 +65,12 @@ target_link_libraries(vylo-shell PRIVATE
     LayerShellQt::Interface
     PkgConfig::WAYLAND_CLIENT
 )
+
+# Checked by the desktop preview (-DVYLO_BUILD_TESTS=ON).
+if(VYLO_BUILD_TESTS)
+    qt_add_executable(test_controls ${CMAKE_SOURCE_DIR}/tests/shell/test_controls.cpp controls.cpp controls.h)
+    target_include_directories(test_controls PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_link_libraries(test_controls PRIVATE Qt6::Core)
+endif()
 
 install(TARGETS vylo-shell RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})

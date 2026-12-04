@@ -1,0 +1,23 @@
+#!/bin/sh
+# Lock the screen; your password unlocks it.
+if grep -qw rd.live.image /proc/cmdline; then
+    # The live user has no password, so a locked screen could not be opened.
+    notify-send -a VYLO "Screen lock is off" "It works after VYLO is installed."
+    exit 0
+fi
+pgrep -u "$(id -u)" -x swaylock >/dev/null && exit 0
+
+accent="$(sed -n 's/^accent=//p' "${XDG_CONFIG_HOME:-$HOME/.config}/vylo/vylo.conf" 2>/dev/null | tail -n 1)"
+case "$accent" in
+    lilac) colour=c278ff ;; cyan) colour=37d9ff ;; rose) colour=ff4fa8 ;;
+    amber) colour=ff8a3d ;; *) accent=indigo; colour=4a47ff ;;
+esac
+picture="/usr/share/wallpapers/vylo/cosmos-$accent.jpg"
+exec swaylock --daemonize --show-failed-attempts --indicator-caps-lock \
+    --show-keyboard-layout \
+    --indicator-idle-visible --image "$picture" --scaling fill --color 0b1028 \
+    --font Inter --indicator-radius 90 --indicator-thickness 8 \
+    --inside-color 0b1028d0 --ring-color "$colour" --key-hl-color ffffff \
+    --line-color 00000000 --separator-color 00000000 --text-color eef0ff \
+    --inside-ver-color 0b1028d0 --ring-ver-color "$colour" --text-ver-color eef0ff \
+    --inside-wrong-color 0b1028d0 --ring-wrong-color ff5c7a --text-wrong-color eef0ff

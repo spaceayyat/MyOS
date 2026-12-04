@@ -8,3 +8,5 @@ agent="$(rpm -ql lxqt-policykit 2>/dev/null | grep -m1 -E '^/usr/(bin|libexec)/.
 vylo-shell &
 # PIP is optional. If installed, it leaves again unless switched on.
 command -v vylo-pip >/dev/null && vylo-pip --autostart &
+# Lock when idle and before sleep (installed systems only).
+vylo-idle &

@@ -272,6 +272,48 @@
     <package name="blueman"/>
     <package name="adwaita-icon-theme"/>
     <package name="adwaita-cursor-theme"/>
+    <!-- `vylo info`: the system summary with the VYLO logo -->
+    <package name="fastfetch"/>
+    <!-- The `vylo` command -->
+    <package name="python3"/>
+    <!-- Everyday desktop: lock screen, screenshots, clipboard, brightness -->
+    <package name="swaylock"/>
+    <package name="swayidle"/>
+        <package name="procps-ng"/>
+    <package name="grim"/>
+    <package name="slurp"/>
+    <package name="wl-clipboard"/>
+    <package name="brightnessctl"/>
+    <!-- Settings the System page opens -->
+    <package name="wdisplays"/>
+    <package name="system-config-printer"/>
+    <package name="firewall-config"/>
+    <package name="NetworkManager-tui"/>
+    <package name="gnome-system-monitor"/>
+    <!-- Saved passwords, unlocked when you sign in -->
+    <package name="gnome-keyring"/>
+    <package name="gnome-keyring-pam"/>
+    <package name="seahorse"/>
+    <!-- Office, music, video, camera, clocks -->
+    <package name="libreoffice-writer"/>
+    <package name="libreoffice-calc"/>
+    <package name="libreoffice-impress"/>
+    <package name="showtime"/>
+    <package name="decibels"/>
+    <package name="snapshot"/>
+    <package name="gnome-clocks"/>
+    <!-- Playback of common formats, phones and network folders -->
+    <package name="gstreamer1-plugins-good"/>
+    <package name="gstreamer1-plugins-bad-free"/>
+    <package name="gstreamer1-plugin-libav"/>
+    <package name="gvfs-mtp"/>
+    <package name="gvfs-smb"/>
+    <!-- Text in Arabic, Chinese, Japanese and Korean; office-compatible fonts -->
+    <package name="google-noto-sans-arabic-vf-fonts"/>
+    <package name="google-noto-sans-cjk-vf-fonts"/>
+    <package name="liberation-fonts-all"/>
+    <!-- Flathub, for apps Fedora does not package -->
+    <package name="fedora-flathub-remote"/>
     <!-- Better pointer and display handling inside virtual machines -->
     <package name="virtualbox-guest-additions"/>
     <package name="spice-vdagent"/>

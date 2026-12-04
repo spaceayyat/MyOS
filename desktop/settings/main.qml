@@ -8,23 +8,73 @@ ApplicationWindow {
     id: win
     title: "VYLO OS Settings"
     width: 760
-    height: 560
+    height: 600
     minimumWidth: 620
     minimumHeight: 420
     visible: true
     color: th.dark ? th.voidBlack : th.cosmicWhite
 
-    // "vylo-settings --pip" opens the PIP page.
-    property int page: Qt.application.arguments.indexOf("--pip") >= 0 ? 3 : 0
-    readonly property var pages: ["Appearance", "Wallpaper", "Widgets", "PIP", "About"]
+    readonly property var pages: ["Appearance", "Wallpaper", "Widgets", "PIP", "Accounts", "System", "Shortcuts", "About"]
+    // "vylo-settings --pip" (or --wallpaper, --accounts, ...) opens that page.
+    property int page: Math.max(0, pages.findIndex(function (name) {
+        return Qt.application.arguments.indexOf("--" + name.toLowerCase()) >= 0
+    }))
+    property var pictures: Sys.userPictures()
+    property string problem: ""
+    onPageChanged: problem = ""
+    // Opens a program, saying so if it is not there.
+    function start(command) {
+        win.problem = Sys.launch(command) ? "" : "That program is not installed."
+    }
+    // Account changes ask for passwords, so they run in a terminal window that
+    // stays open to show the result.
+    function terminal(command) { start("foot --hold " + command) }
     property bool pipHere: Sys.pipInstalled()
-    onActiveChanged: if (active) pipHere = Sys.pipInstalled()
+    onActiveChanged: if (active) { pipHere = Sys.pipInstalled(); pictures = Sys.userPictures() }
 
     Theme { id: th; dark: Sys.theme === "dark"; accentName: Sys.prefs.accent; reducedMotion: Sys.prefs.reducedMotion === true }
 
     component Heading: Text {
         font.family: th.fontUi; font.pixelSize: th.textSmall; font.weight: Font.DemiBold
         color: th.textMuted
+    }
+    component Action: Rectangle {
+        id: action
+        property string label
+        property string hint
+        signal clicked()
+        Layout.fillWidth: true
+        implicitHeight: 52
+        radius: th.radiusSmall
+        color: actionArea.containsMouse || activeFocus ? th.hover : th.cardAlt
+        border.width: 1; border.color: activeFocus ? th.accent : th.border
+        activeFocusOnTab: true
+        Keys.onReturnPressed: clicked()
+        Keys.onSpacePressed: clicked()
+        Column {
+            x: 14; anchors.verticalCenter: parent.verticalCenter
+            Text { text: action.label; font.family: th.fontUi; font.pixelSize: 14; color: th.text }
+            Text { visible: text !== ""; text: action.hint; font.family: th.fontUi; font.pixelSize: th.textSmall; color: th.textMuted }
+        }
+        MouseArea { id: actionArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: action.clicked() }
+    }
+    component Picture: Rectangle {
+        id: picture
+        property string key
+        property alias source: image.source
+        readonly property bool current: Sys.prefs.wallpaper === key
+        radius: th.radiusSmall
+        color: "transparent"
+        border.width: current ? 3 : 1
+        border.color: current ? th.accent : th.border
+        Image {
+            id: image
+            anchors.fill: parent; anchors.margins: 4
+            sourceSize.width: 400
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+        }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Sys.setPref("wallpaper", picture.key) }
     }
     component Option: RowLayout {
         id: option
@@ -132,12 +182,12 @@ ApplicationWindow {
             spacing: 16
             Text { text: "Wallpaper"; font.family: th.fontHead; font.pixelSize: 24; font.weight: Font.DemiBold; color: th.text }
             GridLayout {
-                columns: 2
-                columnSpacing: 14; rowSpacing: 10
+                columns: 3
+                columnSpacing: 10; rowSpacing: 8
                 Repeater {
                     model: [
-                        { key: "cosmos", label: "Cosmos (follows the accent)" },
-                        { key: "orbit-hills", label: "Orbit hills (follows the accent)" },
+                        { key: "cosmos", label: "Cosmos" },
+                        { key: "orbit-hills", label: "Orbit hills" },
                         { key: "observatory-isles", label: "Observatory isles" },
                         { key: "nebula-drift", label: "Nebula drift" },
                         { key: "deep-void", label: "Deep void" }
@@ -145,22 +195,37 @@ ApplicationWindow {
                     delegate: Column {
                         id: choice
                         required property var modelData
-                        spacing: 6
-                        Rectangle {
-                            width: 230; height: 108; radius: th.radiusSmall
-                            color: "transparent"
-                            border.width: Sys.prefs.wallpaper === choice.modelData.key ? 3 : 1
-                            border.color: Sys.prefs.wallpaper === choice.modelData.key ? th.accent : th.border
-                            Image {
-                                anchors.fill: parent; anchors.margins: 4
-                                source: Sys.wallpaperUrl(choice.modelData.key, Sys.prefs.accent)
-                                sourceSize.width: 460
-                                fillMode: Image.PreserveAspectCrop
-                                asynchronous: true
-                            }
-                            MouseArea { anchors.fill: parent; onClicked: Sys.setPref("wallpaper", choice.modelData.key) }
+                        spacing: 4
+                        Picture {
+                            width: 166; height: 94
+                            key: choice.modelData.key
+                            source: Sys.wallpaperUrl(choice.modelData.key, Sys.prefs.accent)
                         }
                         Text { text: choice.modelData.label; font.family: th.fontUi; font.pixelSize: 12; color: th.textMuted }
+                    }
+                }
+            }
+            Text {
+                text: "Cosmos and Orbit hills follow the accent colour."
+                font.family: th.fontUi; font.pixelSize: th.textSmall; color: th.textMuted
+            }
+            Heading { text: "Your pictures" }
+            Text {
+                visible: win.pictures.length === 0
+                Layout.fillWidth: true; wrapMode: Text.WordWrap
+                text: "Put a JPEG or PNG file in your Pictures folder and it shows up here."
+                font.family: th.fontUi; font.pixelSize: th.textBody; color: th.textMuted
+            }
+            Flow {
+                Layout.fillWidth: true
+                spacing: 8
+                Repeater {
+                    model: win.pictures
+                    delegate: Picture {
+                        required property string modelData
+                        width: 98; height: 62
+                        key: modelData
+                        source: Sys.fileUrl(modelData)
                     }
                 }
             }
@@ -256,6 +321,149 @@ ApplicationWindow {
             Item { Layout.fillHeight: true }
         }
 
+        // ---- Accounts -----------------------------------------------------
+        ColumnLayout {
+            spacing: 12
+            Text { text: "Accounts"; font.family: th.fontHead; font.pixelSize: 24; font.weight: Font.DemiBold; color: th.text }
+            Text {
+                text: Sys.live ? "You are trying VYLO. Accounts you add here are gone after a restart."
+                               : "Signed in as " + Sys.userName
+                font.family: th.fontUi; font.pixelSize: th.textBody; color: th.textMuted
+            }
+            Action {
+                visible: !Sys.live
+                label: "Change my password"; hint: "Asks for the current one first"
+                onClicked: win.terminal("vylo password")
+            }
+            Action {
+                visible: !Sys.live
+                label: "Lock the screen"; hint: "Super + L"
+                onClicked: win.start("vylo-lock")
+            }
+            RowLayout {
+                visible: !Sys.live
+                spacing: 8
+                Text { text: "Lock when idle after"; font.family: th.fontUi; font.pixelSize: th.textBody; color: th.text }
+                Repeater {
+                    model: [{ m: 5, label: "5 min" }, { m: 10, label: "10 min" }, { m: 30, label: "30 min" }, { m: 0, label: "Never" }]
+                    delegate: Rectangle {
+                        id: delay
+                        required property var modelData
+                        readonly property bool current: Sys.prefs.lockMinutes === modelData.m
+                        Layout.preferredWidth: 66; Layout.preferredHeight: 30; radius: 15
+                        color: current ? th.accent : th.cardAlt
+                        border.width: 1; border.color: th.border
+                        Text {
+                            anchors.centerIn: parent
+                            text: delay.modelData.label
+                            font.family: th.fontUi; font.pixelSize: 12
+                            color: delay.current ? th.accentText : th.text
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: { Sys.setPref("lockMinutes", delay.modelData.m); Sys.launch("vylo-idle") }
+                        }
+                    }
+                }
+            }
+            Action {
+                label: "Saved passwords and keys"; hint: "Wi-Fi, browser and application secrets"
+                onClicked: win.start("seahorse")
+            }
+            Heading { text: "Add a person" }
+            RowLayout {
+                spacing: 10
+                TextField {
+                    id: newName
+                    Layout.preferredWidth: 220
+                    maximumLength: 31
+                    validator: RegularExpressionValidator { regularExpression: /[a-z_][a-z0-9_-]*/ }
+                    placeholderText: "user name (small letters)"
+                    placeholderTextColor: th.textMuted
+                    color: th.text; font.family: th.fontUi
+                    background: Rectangle { radius: th.radiusSmall; color: th.cardAlt; border.width: 1; border.color: newName.activeFocus ? th.accent : th.border }
+                }
+                Toggle { id: newAdmin; theme: th; checked: false; onToggled: function (value) { checked = value } }
+                Text { text: "Administrator"; font.family: th.fontUi; font.pixelSize: th.textBody; color: th.text }
+            }
+            Action {
+                label: "Create the account"
+                hint: "You choose the password in the window that opens"
+                opacity: newName.acceptableInput ? 1 : 0.5
+                onClicked: if (newName.acceptableInput)
+                    win.terminal("vylo user add " + newName.text + (newAdmin.checked ? " --admin" : ""))
+            }
+            Text { visible: text !== ""; text: win.problem; font.family: th.fontUi; font.pixelSize: th.textBody; color: th.highlight }
+            Item { Layout.fillHeight: true }
+        }
+
+        // ---- System -------------------------------------------------------
+        ColumnLayout {
+            spacing: 12
+            Text { text: "System"; font.family: th.fontHead; font.pixelSize: 24; font.weight: Font.DemiBold; color: th.text }
+            GridLayout {
+                columns: 2
+                columnSpacing: 10; rowSpacing: 10
+                Layout.fillWidth: true
+                Repeater {
+                    model: [
+                        { label: "Wi-Fi", hint: "Join a wireless network", run: "foot nmtui" },
+                        { label: "Network", hint: "Wired, VPN and saved networks", run: "nm-connection-editor" },
+                        { label: "Sound", hint: "Outputs, microphones, volume", run: "pavucontrol" },
+                        { label: "Bluetooth", hint: "Pair headphones and more", run: "blueman-manager" },
+                        { label: "Displays", hint: "Resolution and scaling", run: "wdisplays" },
+                        { label: "Printers", hint: "Add and manage printers", run: "system-config-printer" },
+                        { label: "Software", hint: "Install and update apps", run: "gnome-software" },
+                        { label: "Disks", hint: "Drives and partitions", run: "gnome-disks" },
+                        { label: "Firewall", hint: "What may reach this computer", run: "firewall-config" },
+                        { label: "System monitor", hint: "What is using the computer", run: "gnome-system-monitor" }
+                    ]
+                    delegate: Action {
+                        required property var modelData
+                        label: modelData.label; hint: modelData.hint
+                        onClicked: win.start(modelData.run)
+                    }
+                }
+            }
+            Text { visible: text !== ""; text: win.problem; font.family: th.fontUi; font.pixelSize: th.textBody; color: th.highlight }
+            Item { Layout.fillHeight: true }
+        }
+
+        // ---- Shortcuts ----------------------------------------------------
+        ColumnLayout {
+            spacing: 5
+            Text { text: "Shortcuts"; font.family: th.fontHead; font.pixelSize: 24; font.weight: Font.DemiBold; color: th.text }
+            Repeater {
+                // Matches image/config/rootfs/usr/share/vylo/labwc/rc.xml.
+                model: [
+                    { keys: "Super + Space", does: "Open the launcher" },
+                    { keys: "Super + Enter", does: "Terminal" },
+                    { keys: "Super + E", does: "Files" },
+                    { keys: "Super + I", does: "Settings" },
+                    { keys: "Super + L", does: "Lock the screen" },
+                    { keys: "Super + Left / Right", does: "Snap the window to a side" },
+                    { keys: "Super + Up", does: "Maximise or restore" },
+                    { keys: "Super + Q", does: "Close the window" },
+                    { keys: "Alt + Tab", does: "Switch windows" },
+                    { keys: "Print", does: "Screenshot" },
+                    { keys: "Shift + Print", does: "Screenshot of an area" },
+                    { keys: "Right-click the desktop", does: "Desktop menu" }
+                ]
+                delegate: RowLayout {
+                    required property var modelData
+                    Layout.fillWidth: true
+                    spacing: 12
+                    Rectangle {
+                        Layout.preferredWidth: 190; Layout.preferredHeight: 28; radius: 8
+                        color: th.cardAlt; border.width: 1; border.color: th.border
+                        Text { anchors.centerIn: parent; text: modelData.keys; font.family: th.fontMono; font.pixelSize: th.textSmall; color: th.text }
+                    }
+                    Text { Layout.fillWidth: true; text: modelData.does; font.family: th.fontUi; font.pixelSize: th.textBody; color: th.text }
+                }
+            }
+            Item { Layout.fillHeight: true }
+        }
+
         // ---- About --------------------------------------------------------
         ColumnLayout {
             spacing: 12
@@ -263,7 +471,7 @@ ApplicationWindow {
             Text { text: "Make Space Yours."; font.family: th.fontUi; font.pixelSize: 15; color: th.accent }
             Text {
                 Layout.fillWidth: true; wrapMode: Text.WordWrap
-                text: "A Fedora-based desktop, still early. Network and Bluetooth controls, movable widgets and themes you can share are not built yet."
+                text: "A Fedora-based desktop, still early. Movable widgets and themes you can share are not built yet."
                 font.family: th.fontUi; font.pixelSize: th.textBody; color: th.textMuted
             }
             Item { Layout.fillHeight: true }

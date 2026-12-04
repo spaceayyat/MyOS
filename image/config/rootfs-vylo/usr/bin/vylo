@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""vylo: look after your VYLO desktop from a terminal."""
+import configparser
+import os
+import pathlib
+import pwd
+import re
+import shutil
+import subprocess
+import sys
+
+# The same names and colours as shared/theme/Theme.qml.
+ACCENTS = {"indigo": "#4A47FF", "lilac": "#C278FF", "cyan": "#37D9FF",
+           "rose": "#FF4FA8", "amber": "#FF8A3D"}
+WALLPAPERS = ("cosmos", "orbit-hills", "observatory-isles", "nebula-drift",
+              "deep-void")
+THEMES = ("dark", "light")
+FETCH_CONFIG = "/usr/share/vylo/xdg/fastfetch/config.jsonc"
+
+HELP = f"""vylo: look after your VYLO desktop from a terminal
+
+  vylo info                 about this computer, with the VYLO logo
+  vylo accent [name]        show or change the accent colour
+                            ({", ".join(ACCENTS)})
+  vylo wallpaper [name]     show or change the wallpaper
+                            ({", ".join(WALLPAPERS)})
+  vylo theme [dark|light]   show or change the theme
+  vylo password             change your password
+  vylo user list            the people who can sign in
+  vylo user add NAME        add a person (--admin lets them use sudo)
+  vylo user remove NAME     remove a person, keeping their files
+  vylo keyboard LAYOUT      set the keyboard layout, such as fr or "us,ara"
+  vylo update               update system packages and Flatpak apps
+  vylo version              the name and version of this system
+  vylo help                 this text
+"""
+
+
+def config_path() -> pathlib.Path:
+    base = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+    return pathlib.Path(base) / "vylo" / "vylo.conf"
+
+
+def load() -> configparser.RawConfigParser:
+    settings = configparser.RawConfigParser(strict=False)
+    settings.optionxform = str  # the desktop's keys are case sensitive
+    try:
+        settings.read(config_path(), encoding="utf-8")
+    except (configparser.Error, UnicodeError) as error:
+        sys.exit(f"vylo: cannot read {config_path()}: {error}")
+    return settings
+
+
+def save(settings: configparser.RawConfigParser) -> None:
+    """Replace the file in one step; the running desktop notices the change."""
+    path = config_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + ".new")
+    with open(temporary, "w", encoding="utf-8") as handle:
+        settings.write(handle, space_around_delimiters=False)
+    os.replace(temporary, path)
+
+
+def preference(section: str, key: str, default: str, choices, args) -> int:
+    settings = load()
+    if not args:
+        print(settings.get(section, key, fallback=default))
+        return 0
+    value = args[0].lower()
+    if len(args) != 1 or value not in choices:
+        print(f"vylo: choose one of: {', '.join(choices)}", file=sys.stderr)
+        return 2
+    if not settings.has_section(section):
+        settings.add_section(section)
+    settings.set(section, key, value)
+    save(settings)
+    print(f"{key} is now {value}")
+    return 0
+
+
+def ansi(colour: str) -> str:
+    red, green, blue = (int(colour[i:i + 2], 16) for i in (1, 3, 5))
+    return f"38;2;{red};{green};{blue}"
+
+
+def pale(colour: str) -> str:
+    """The colour mixed with white, readable on a dark terminal."""
+    return "#" + "".join(f"{(int(colour[i:i + 2], 16) * 6 + 255 * 4) // 10:02x}"
+                         for i in (1, 3, 5))
+
+
+def info() -> int:
+    if not shutil.which("fastfetch"):
+        print("vylo: fastfetch is not installed (sudo dnf install fastfetch)",
+              file=sys.stderr)
+        return 1
+    accent = load().get("prefs", "accent", fallback="indigo")
+    main = ansi(ACCENTS.get(accent, ACCENTS["indigo"]))
+    # One colour for the whole logo; the labels are a paler shade of it.
+    second = ansi(pale(ACCENTS.get(accent, ACCENTS["indigo"])))
+    # Become fastfetch, so that it reports your shell and not this script.
+    os.execvp("fastfetch", [
+        "fastfetch", "--config", FETCH_CONFIG,
+        "--logo-color-1", main, "--logo-color-2", main,
+        "--color-title", main, "--color-keys", second,
+        "--percent-color-green", second])
+
+
+USER_NAME = re.compile(r"[a-z_][a-z0-9_-]{0,30}")
+LAYOUT = re.compile(r"[a-z]{2,8}(,[a-z]{2,8})*")
+
+
+def people():
+    """Accounts meant for people (not the system's own)."""
+    return sorted(entry.pw_name for entry in pwd.getpwall()
+                  if 1000 <= entry.pw_uid < 60000)
+
+
+def user(args) -> int:
+    admin = "--admin" in args
+    args = [value for value in args if value != "--admin"]
+    if args == ["list"] and not admin:
+        print("\n".join(people()))
+        return 0
+    if len(args) != 2 or args[0] not in ("add", "remove") or (admin and args[0] != "add"):
+        print(HELP, end="", file=sys.stderr)
+        return 2
+    action, name = args
+    if not USER_NAME.fullmatch(name):
+        print("vylo: a user name starts with a small letter and uses only small "
+              "letters, digits, - and _", file=sys.stderr)
+        return 2
+    if action == "remove":
+        if name not in people():
+            print(f"vylo: there is no person called {name}", file=sys.stderr)
+            return 1
+        if name == pwd.getpwuid(os.getuid()).pw_name:
+            print("vylo: you cannot remove your own account", file=sys.stderr)
+            return 1
+        status = subprocess.call(["sudo", "userdel", name])
+        if status == 0:
+            print(f"Removed {name}. Their files are still in /home/{name}.")
+        return status
+    command = ["sudo", "useradd", "--create-home"]
+    if admin:
+        command += ["--groups", "wheel"]
+    status = subprocess.call(command + [name])
+    if status != 0:
+        return status
+    print(f"Choose a password for {name}.")
+    status = subprocess.call(["sudo", "passwd", name])
+    if status != 0:
+        # The account stays locked, so nobody can sign in to it by accident.
+        print(f"vylo: no password was set; run: sudo passwd {name}", file=sys.stderr)
+    return status
+
+
+def keyboard(args) -> int:
+    if len(args) != 1 or not LAYOUT.fullmatch(args[0]):
+        print('vylo: give a layout such as us, fr or "us,ara"', file=sys.stderr)
+        return 2
+    status = subprocess.call(["sudo", "localectl", "set-x11-keymap", args[0]])
+    if status == 0:
+        print("Sign out and in again to use it.")
+    return status
+
+
+def update() -> int:
+    status = subprocess.call(["sudo", "dnf", "upgrade", "--refresh"])
+    if status == 0 and shutil.which("flatpak"):
+        status = subprocess.call(["flatpak", "update"])
+    return status
+
+
+def version() -> int:
+    for line in pathlib.Path("/etc/os-release").read_text().splitlines():
+        if line.startswith("PRETTY_NAME="):
+            print(line.split("=", 1)[1].strip('"'))
+            return 0
+    return 1
+
+
+def main(argv) -> int:
+    command, args = (argv[0], argv[1:]) if argv else ("help", [])
+    if command == "accent":
+        return preference("prefs", "accent", "indigo", tuple(ACCENTS), args)
+    if command == "wallpaper":
+        return preference("prefs", "wallpaper", "cosmos", WALLPAPERS, args)
+    if command == "theme":
+        return preference("appearance", "theme", "dark", THEMES, args)
+    if command == "user":
+        return user(args)
+    if command == "keyboard":
+        return keyboard(args)
+    simple = {"info": info, "update": update, "version": version,
+              "password": lambda: subprocess.call(["passwd"])}
+    if command in simple and not args:
+        return simple[command]()
+    if command in ("help", "--help", "-h") and not args:
+        print(HELP, end="")
+        return 0
+    print(HELP, end="", file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
