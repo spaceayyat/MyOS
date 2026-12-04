@@ -4,6 +4,8 @@
 conf="${XDG_CONFIG_HOME:-$HOME/.config}/vylo/vylo.conf"
 minutes="$(sed -n 's/^lockMinutes=//p' "$conf" 2>/dev/null | tail -n 1)"
 case "$minutes" in 0 | 5 | 10 | 30) ;; *) minutes=10 ;; esac
+# "Keep awake" stops the automatic lock; locking by hand and before sleep stay.
+[ "$(sed -n 's/^keepAwake=//p' "$conf" 2>/dev/null | tail -n 1)" = true ] && minutes=0
 command -v swayidle >/dev/null || exit 0
 grep -qw rd.live.image "${VYLO_CMDLINE:-/proc/cmdline}" && exit 0
 set -- -w before-sleep vylo-lock lock vylo-lock

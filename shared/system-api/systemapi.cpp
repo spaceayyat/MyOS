@@ -319,6 +319,7 @@ QVariantMap SystemApi::defaultPrefs()
             {QStringLiteral("welcomeDone"), false},
             {QStringLiteral("lockMinutes"), 10},
             {QStringLiteral("nightLight"), false},
+            {QStringLiteral("keepAwake"), false},
             {QStringLiteral("pipMode"), QStringLiteral("cheerful")},
             {QStringLiteral("showClock"), true},
             {QStringLiteral("showCalendar"), true},
@@ -358,6 +359,7 @@ QVariant SystemApi::normalizePref(const QString &key, const QVariant &value)
     }
     if (key == QLatin1String("reducedMotion") || key == QLatin1String("pipEnabled")
         || key == QLatin1String("welcomeDone") || key == QLatin1String("nightLight")
+        || key == QLatin1String("keepAwake")
         || (key.startsWith(QLatin1String("show")) && defaultPrefs().contains(key))) {
         if (value.typeId() == QMetaType::Bool)
             return value;

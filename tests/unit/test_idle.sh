@@ -16,7 +16,7 @@ fails=0
 base="-w before-sleep vylo-lock lock vylo-lock"
 expect() { # expect <description> <cmdline file> <setting or empty> <expected>
   local got
-  printf '[prefs]\n%s\n' "${3:+lockMinutes=$3}" >"${work}/vylo/vylo.conf"
+  printf '[prefs]\n%s\n%s\n' "${3:+lockMinutes=$3}" "${5:-}" >"${work}/vylo/vylo.conf"
   got="$(PATH="${work}/bin:${PATH}" XDG_CONFIG_HOME="${work}" VYLO_CMDLINE="${work}/$2" sh "${helper}" || true)"
   if [[ "${got}" == "$4" ]]; then echo "  PASS  $1"; else echo "  FAIL  $1: ${got}"; fails=1; fi
 }
@@ -25,4 +25,6 @@ expect "the chosen time" installed 5 "${base} timeout 300 vylo-lock"
 expect "never still locks before sleep" installed 0 "${base}"
 expect "an odd value falls back" installed '1;reboot' "${base} timeout 600 vylo-lock"
 expect "the live system never locks" live 5 ""
+expect "keep awake stops the timer" installed 5 "${base}" keepAwake=true
+expect "keep awake off keeps it" installed 5 "${base} timeout 300 vylo-lock" keepAwake=false
 exit "${fails}"

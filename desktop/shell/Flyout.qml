@@ -98,6 +98,11 @@ Window {
                     onClicked: { Sys.setPref("nightLight", !active); Sys.launch("vylo-nightlight") }
                 }
                 Tile {
+                    icon: "battery"; label: "Keep awake"
+                    active: Sys.prefs.keepAwake === true
+                    onClicked: { Sys.setPref("keepAwake", !active); Sys.launch("vylo-idle") }
+                }
+                Tile {
                     icon: "moon"; label: "Dark theme"
                     active: Sys.theme === "dark"
                     onClicked: Sys.theme = Sys.theme === "dark" ? "light" : "dark"
