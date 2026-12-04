@@ -323,6 +323,9 @@ QVariantMap SystemApi::defaultPrefs()
             {QStringLiteral("corners"), QStringLiteral("round")},
             {QStringLiteral("dockSize"), QStringLiteral("medium")},
             {QStringLiteral("clock24"), true},
+            {QStringLiteral("clockColor"), QStringLiteral("accent")},
+            {QStringLiteral("widgetsFolded"), false},
+            {QStringLiteral("notch"), true},
             {QStringLiteral("pipMode"), QStringLiteral("cheerful")},
             {QStringLiteral("showClock"), true},
             {QStringLiteral("showCalendar"), true},
@@ -344,6 +347,11 @@ QVariant SystemApi::normalizePref(const QString &key, const QVariant &value)
         bool ok = false;
         const int v = value.toInt(&ok);
         return ok && (v == 0 || v == 5 || v == 10 || v == 30) ? QVariant(v) : QVariant();
+    }
+    if (key == QLatin1String("clockColor")) {
+        const QString v = value.toString();
+        return v == QLatin1String("accent") || v == QLatin1String("white") || accentNames().contains(v)
+                   ? QVariant(v) : QVariant();
     }
     if (key == QLatin1String("corners")) {
         static const QStringList v{QStringLiteral("round"), QStringLiteral("soft"), QStringLiteral("sharp")};
@@ -371,6 +379,7 @@ QVariant SystemApi::normalizePref(const QString &key, const QVariant &value)
     if (key == QLatin1String("reducedMotion") || key == QLatin1String("pipEnabled")
         || key == QLatin1String("welcomeDone") || key == QLatin1String("nightLight")
         || key == QLatin1String("keepAwake") || key == QLatin1String("clock24")
+        || key == QLatin1String("widgetsFolded") || key == QLatin1String("notch")
         || (key.startsWith(QLatin1String("show")) && defaultPrefs().contains(key))) {
         if (value.typeId() == QMetaType::Bool)
             return value;

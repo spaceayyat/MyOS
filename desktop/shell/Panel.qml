@@ -69,7 +69,47 @@ Window {
         }
     }
 
+    // The notch: a dark tab hanging from the top edge. It shows the time and
+    // opens the launcher; hovering widens it. Turn it off in Settings to get the
+    // plain search field back.
     Rectangle {
+        id: notch
+        visible: Sys.prefs.notch !== false
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: -16
+        height: 16 + 34
+        width: notchArea.containsMouse || Shell.launcherOpen ? 330 : 190
+        radius: 16
+        color: th.dark ? "#04050c" : "#12141f"
+        border.width: 1; border.color: Qt.alpha(th.accent, 0.35)
+        Behavior on width { NumberAnimation { duration: th.slide; easing.type: Easing.OutCubic } }
+        Row {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 16 + (34 - height) / 2
+            spacing: 12
+            Text {
+                text: Qt.formatDateTime(win.now, Sys.prefs.clock24 === false ? "h:mm AP" : "HH:mm")
+                font.family: th.fontHead; font.pixelSize: 15; font.weight: Font.DemiBold
+                color: Sys.prefs.clockColor === "accent" ? "#ffffff" : th.tone(Sys.prefs.clockColor)
+            }
+            Rectangle {
+                visible: Sys.prefs.nightLight === true || Sys.prefs.keepAwake === true
+                width: 6; height: 6; radius: 3; color: th.accent
+                anchors.verticalCenter: parent.verticalCenter
+            }
+            Icon { visible: notchArea.containsMouse || Shell.launcherOpen; name: "search"; size: 14; anchors.verticalCenter: parent.verticalCenter }
+            Text {
+                visible: notchArea.containsMouse || Shell.launcherOpen
+                text: "Search, calculate, or change a setting"
+                font.family: th.fontUi; font.pixelSize: 12; color: "#b9bdd6"
+                anchors.verticalCenter: parent.verticalCenter
+            }
+        }
+        MouseArea { id: notchArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Shell.launcherOpen = !Shell.launcherOpen }
+    }
+
+    Rectangle {
+        visible: Sys.prefs.notch === false
         anchors.centerIn: parent
         width: Math.min(380, win.width * 0.3)
         height: 28
@@ -113,7 +153,7 @@ Window {
                 anchors.verticalCenter: parent.verticalCenter
                 text: Qt.formatDateTime(win.now, Sys.prefs.clock24 === false ? "ddd d MMM   h:mm AP" : "ddd d MMM   HH:mm")
                 font.family: th.fontUi; font.pixelSize: th.textBody; font.weight: Font.DemiBold
-                color: th.text
+                color: Sys.prefs.clockColor === "accent" ? th.text : th.tone(Sys.prefs.clockColor)
             }
         }
     }

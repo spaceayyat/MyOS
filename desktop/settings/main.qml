@@ -207,6 +207,28 @@ ApplicationWindow {
                     }
                 }
             }
+            Heading { text: "Clock colour" }
+            Row {
+                spacing: 12
+                Repeater {
+                    model: ["accent", "indigo", "lilac", "cyan", "rose", "amber", "white"]
+                    delegate: Rectangle {
+                        required property string modelData
+                        width: 34; height: 34; radius: 17
+                        color: modelData === "accent" ? th.cardAlt : th.tone(modelData)
+                        border.width: Sys.prefs.clockColor === modelData ? 3 : 1
+                        border.color: Sys.prefs.clockColor === modelData ? th.text : th.border
+                        Text { visible: parent.modelData === "accent"; anchors.centerIn: parent; text: "A"; font.family: th.fontUi; font.pixelSize: 13; color: th.text }
+                        MouseArea { anchors.fill: parent; onClicked: Sys.setPref("clockColor", parent.modelData) }
+                    }
+                }
+            }
+            Option {
+                label: "Notch"
+                hint: "A tab at the top of the screen with the time; click it to search"
+                checked: Sys.prefs.notch !== false
+                onToggled: function (value) { Sys.setPref("notch", value) }
+            }
             Heading { text: "Corners" }
             Segmented {
                 choices: [{ key: "round", label: "Round" }, { key: "soft", label: "Soft" }, { key: "sharp", label: "Sharp" }]

@@ -25,6 +25,14 @@ QtObject {
         rose:      { d: "#ff4fa8", l: "#c4177a" },
         amber:     { d: "#ff8a3d", l: "#b54a00" }
     })
+    // Colour for the clock: "white" is the text colour, an accent name is that
+    // accent, anything else follows the desktop accent. Brightened on dark.
+    function tone(name) {
+        if (name === "white") return text
+        var a = accents[name] || accents[accentName] || accents.indigo
+        var c = a[dark ? "d" : "l"]
+        return dark ? Qt.lighter(c, 1.25) : c
+    }
     readonly property color accent: (accents[accentName] || accents.indigo)[dark ? "d" : "l"]
     readonly property color accentSoft: Qt.alpha(accent, dark ? 0.24 : 0.14)
 
