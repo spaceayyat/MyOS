@@ -2,8 +2,9 @@
 # vylo-apps only installs catalogue entries; vylo-terminal follows the desktop's
 # theme and accent. Package names in the catalogue are checked by CI against Fedora.
 # Usage: tests/unit/test_apps_terminal.sh
+# shellcheck disable=SC2016,SC2317  # bash -c strings expand in the child shell
 set -uo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/../.."
+cd "$(dirname "${BASH_SOURCE[0]}")/../.." || exit 1
 apps="${PWD}/image/config/rootfs/usr/bin/vylo-apps"
 term="${PWD}/image/config/rootfs/usr/bin/vylo-terminal"
 catalog="${PWD}/image/config/rootfs/usr/share/vylo/apps.catalog"
