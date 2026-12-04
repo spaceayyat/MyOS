@@ -102,6 +102,12 @@ if [[ "${edition}" == vylo ]]; then
   check screen-locks wait_for 30 pgrep -u tester -x swaylock
   sleep 5
   echo "VYLOTEST-REQUEST unlock"
+  # The host types the password through the virtual keyboard, which can drop a
+  # key under load. One retry is allowed and always reported.
+  if ! wait_for 25 bash -c '! pgrep -u tester -x swaylock'; then
+    echo "VYLOTEST-FACT unlock-retry the first attempt did not unlock; typing again"
+    echo "VYLOTEST-REQUEST unlock"
+  fi
   check screen-unlocks wait_for 60 bash -c '! pgrep -u tester -x swaylock'
   if pgrep -u tester -x swaylock >/dev/null; then
     # Still locked: say what the lock screen and the password check logged.
