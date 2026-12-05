@@ -6,7 +6,7 @@
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-dnf install -y kiwi distribution-gpg-keys python3
+dnf install -y kiwi distribution-gpg-keys python3 flatpak
 
 echo "== kiwi-ng image info"
 for profile in GNOME Plasma VYLO; do
@@ -16,3 +16,6 @@ done
 echo "== package existence"
 python3 -I "${root}/tests/check_packages.py" "${root}/image/kiwi/config.xml" \
   "${root}/scripts/build-desktop.sh" "${root}/image/config/rootfs/usr/share/vylo/apps.catalog"
+
+echo "== Flatpak ids on Flathub"
+python3 -I "${root}/tests/check_flatpaks.py" "${root}/image/config/rootfs/usr/share/vylo/apps.catalog"

@@ -13,6 +13,9 @@ recorded manual check shows it.
 
 - VYLO desktop, themed installer, accounts and lock screen, quick settings,
   wallpapers, terminal tools, PIP shipped with the image (off by default).
+- Notch with a controls menu, clock colour, foldable widgets, corner and dock
+  looks, quick answers in the launcher, themed kitty terminal, Get apps with
+  Fedora and Flathub apps, stress checks in the install tests.
 
 ## Next
 

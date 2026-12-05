@@ -1,20 +1,39 @@
-# Apps offered by "Get apps" (Settings and the first-start window).
-# id|Name|Group|Fedora packages (space separated)
-# Every package here is checked against the Fedora repositories by CI.
-office|LibreOffice|Office|libreoffice-writer libreoffice-calc libreoffice-impress
-thunderbird|Thunderbird|Internet|thunderbird
-qbittorrent|qBittorrent|Internet|qbittorrent
-filezilla|FileZilla|Internet|filezilla
-mpv|mpv Player|Media|mpv
-obs|OBS Studio|Media|obs-studio
-audacity|Audacity|Media|audacity
-kdenlive|Kdenlive|Media|kdenlive
-gimp|GIMP|Graphics|gimp
-inkscape|Inkscape|Graphics|inkscape
-krita|Krita|Graphics|krita
-blender|Blender|Graphics|blender
-keepassxc|KeePassXC|Utilities|keepassxc
-btop|btop|Utilities|btop
-calculator|Calculator|Utilities|gnome-calculator
-neovim|Neovim|Development|neovim
-git|Git|Development|git
+# Apps offered by "Get apps" (Settings, the first-start window, `vylo apps`).
+# id|Name|Group|source|what to install
+#   source rpm     : Fedora packages, space separated
+#   source flatpak : one Flathub application id
+# CI checks every rpm in the Fedora repositories and every Flatpak id on Flathub.
+# Spotify, Steam and Discord are proprietary; they are installed from Flathub
+# only when you tick them.
+steam|Steam|Games|flatpak|com.valvesoftware.Steam
+lutris|Lutris|Games|flatpak|net.lutris.Lutris
+heroic|Heroic Games Launcher|Games|flatpak|com.heroicgameslauncher.hgl
+bottles|Bottles|Games|flatpak|com.usebottles.bottles
+protonup|ProtonUp-Qt|Games|flatpak|net.davidotek.pupgui2
+gamemode|GameMode|Games|rpm|gamemode
+mangohud|MangoHud|Games|rpm|mangohud
+spotify|Spotify|Music and video|flatpak|com.spotify.Client
+vlc|VLC|Music and video|flatpak|org.videolan.VLC
+mpv|mpv Player|Music and video|rpm|mpv
+obs|OBS Studio|Music and video|rpm|obs-studio
+audacity|Audacity|Music and video|rpm|audacity
+kdenlive|Kdenlive|Music and video|rpm|kdenlive
+discord|Discord|Chat and internet|flatpak|com.discordapp.Discord
+telegram|Telegram|Chat and internet|flatpak|org.telegram.desktop
+signal|Signal|Chat and internet|flatpak|org.signal.Signal
+thunderbird|Thunderbird|Chat and internet|rpm|thunderbird
+qbittorrent|qBittorrent|Chat and internet|rpm|qbittorrent
+filezilla|FileZilla|Chat and internet|rpm|filezilla
+office|LibreOffice|Work|rpm|libreoffice-writer libreoffice-calc libreoffice-impress
+obsidian|Obsidian|Work|flatpak|md.obsidian.Obsidian
+bitwarden|Bitwarden|Work|flatpak|com.bitwarden.desktop
+keepassxc|KeePassXC|Work|rpm|keepassxc
+gimp|GIMP|Graphics|rpm|gimp
+inkscape|Inkscape|Graphics|rpm|inkscape
+krita|Krita|Graphics|rpm|krita
+blender|Blender|Graphics|rpm|blender
+vscode|Visual Studio Code|Development|flatpak|com.visualstudio.code
+neovim|Neovim|Development|rpm|neovim
+git|Git|Development|rpm|git
+btop|btop|Utilities|rpm|btop
+calculator|Calculator|Utilities|rpm|gnome-calculator

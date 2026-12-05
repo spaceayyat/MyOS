@@ -17,16 +17,23 @@ nocheck() { if "${@:2}" >/dev/null 2>&1; then echo "  FAIL  $1"; fails=1; else e
 # Stand-ins: dnf records what it was asked, rpm says only gimp's package is there, id says "root".
 printf '#!/bin/sh\necho "dnf $*" >>%s/log\n' "${work}" >"${work}/bin/dnf"
 printf '#!/bin/sh\n[ "$2" = gimp ]\n' >"${work}/bin/rpm"
+printf '#!/bin/sh\necho "flatpak $*" >>%s/log\n[ "$1" = info ] && [ "$2" = com.spotify.Client ]\nexit 0\n' "${work}" >"${work}/bin/flatpak"
 printf '#!/bin/sh\necho 0\n' >"${work}/bin/id"
 chmod +x "${work}/bin/"*
 run_apps() { PATH="${work}/bin:${PATH}" VYLO_APPS_CATALOG="${catalog}" sh "${apps}" "$@"; }
 
 run_apps list >"${work}/list" 2>&1
-check "list shows the catalogue" grep -qx 'gimp|GIMP|Graphics' "${work}/list"
+check "list shows the catalogue" grep -qx 'gimp|GIMP|Graphics|rpm' "${work}/list"
+check "list shows Flathub apps" grep -qx 'steam|Steam|Games|flatpak' "${work}/list"
 run_apps install gimp mpv >"${work}/out" 2>&1
 check "one dnf transaction for the chosen apps" grep -qx 'dnf install -y --skip-unavailable gimp mpv' "${work}/log"
 check "reports what was installed" grep -q '\[ok\].*GIMP' "${work}/out"
 check "reports what was not" grep -q '\[fail\].*mpv' "${work}/out"
+: >"${work}/log"
+run_apps install spotify gimp >"${work}/out2" 2>&1
+check "Flathub apps go through one flatpak install" grep -qx 'flatpak install --system --noninteractive -y flathub com.spotify.Client' "${work}/log"
+check "Flathub is added if missing" grep -q 'flatpak remote-add --if-not-exists flathub' "${work}/log"
+check "Flathub app reported ok" grep -q '\[ok\].*Spotify' "${work}/out2"
 : >"${work}/log"
 nocheck "unknown id refused" run_apps install 'gimp;reboot'
 nocheck "option-looking id refused" run_apps install '--installroot=/x'
@@ -34,7 +41,7 @@ nocheck "no apps refused" run_apps install
 check "refusal never reaches dnf" test ! -s "${work}/log"
 
 # Catalogue shape and uniqueness.
-bad="$(grep -v -e '^#' -e '^[[:space:]]*$' "${catalog}" | awk -F'|' 'NF != 4 || $1 !~ /^[a-z0-9]+$/ || $4 !~ /^[a-z0-9.+_ -]+$/')"
+bad="$(grep -v -e '^#' -e '^[[:space:]]*$' "${catalog}" | awk -F'|' 'NF != 5 || $1 !~ /^[a-z0-9]+$/ || ($4 != "rpm" && $4 != "flatpak") || $5 !~ /^[A-Za-z0-9.+_ -]+$/ || ($4 == "flatpak" && $5 ~ / /)')"
 check "every catalogue line is well formed" test -z "${bad}"
 dups="$(grep -v -e '^#' -e '^[[:space:]]*$' "${catalog}" | cut -d'|' -f1 | sort | uniq -d)"
 check "catalogue ids are unique" test -z "${dups}"

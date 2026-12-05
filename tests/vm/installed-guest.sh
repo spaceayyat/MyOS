@@ -118,6 +118,22 @@ if [[ "${edition}" == vylo ]]; then
   fi
   # A new account made the way `vylo user add` makes it can be given a password.
   check account-create bash -c 'useradd --create-home friend && echo "friend:friend0pass1" | chpasswd && [[ $(getent shadow friend | cut -d: -f2) == \$* ]] && userdel -r friend && echo created-and-removed'
+  # The real command, end to end: make an administrator, check the password
+  # really is the one given, see them listed, then remove them.
+  user_flow() {
+    echo "friend0pass1" | vylo user add friend2 --admin --password-stdin || return 1
+    local hash salt
+    hash="$(getent shadow friend2 | cut -d: -f2)"
+    salt="$(echo "${hash}" | cut -d'$' -f3)"
+    [[ "$(openssl passwd -6 -salt "${salt}" friend0pass1)" == "${hash}" ]] || { echo "password does not match"; return 1; }
+    [[ -d /home/friend2 ]] || { echo "no home folder"; return 1; }
+    id -nG friend2 | grep -qw wheel || { echo "not an administrator"; return 1; }
+    vylo user list | grep -qx friend2 || { echo "not listed"; return 1; }
+    vylo user remove friend2 || return 1
+    ! getent passwd friend2 >/dev/null && echo "added, verified and removed"
+  }
+  check user-add-flow user_flow
+  check flatpak-apps-ready bash -c 'command -v flatpak && vylo-apps list | grep -q "^steam|Steam|Games|flatpak$" && vylo-apps list | grep -q "^spotify|Spotify|"'
   # PIP: part of the installation, off until switched on, and removable.
   as_tester() {
     runuser -u tester -- env "$(session_env WAYLAND_DISPLAY)" "$(session_env XDG_RUNTIME_DIR)" \

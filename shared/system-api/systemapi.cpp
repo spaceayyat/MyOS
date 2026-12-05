@@ -542,11 +542,12 @@ QVariantList SystemApi::appCatalog() const
         if (line.isEmpty() || line.startsWith(QLatin1Char('#')))
             continue;
         const QStringList parts = line.split(QLatin1Char('|'));
-        if (parts.size() != 4)
+        if (parts.size() != 5)
             continue;
         apps.append(QVariantMap{{QStringLiteral("id"), parts.at(0)},
                                 {QStringLiteral("name"), parts.at(1)},
-                                {QStringLiteral("group"), parts.at(2)}});
+                                {QStringLiteral("group"), parts.at(2)},
+                                {QStringLiteral("source"), parts.at(3)}});
     }
     return apps;
 }

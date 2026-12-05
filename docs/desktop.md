@@ -31,6 +31,9 @@ Application windows are managed by `labwc`; nothing in QML pretends to be a wind
 | Calendar: local week view, no events, no account | Implemented (local only) |
 | Weather | **Simulated empty state** ("Not configured"); no data is ever invented |
 | Launcher search over installed `.desktop` files; keyboard Up/Down/Enter/Esc | Implemented |
+| Notch with controls menu (volume, brightness, switches, power) | Implemented |
+| Launcher quick answers and setting actions | Implemented |
+| Get apps page (Fedora and Flathub) | Implemented |
 | Pinned apps (foot, VYLO OS Settings) resolved from installed `.desktop` files | Implemented |
 | Wallpapers are generated gradients defined in `Theme.qml`, not image files | Implemented (no image assets yet) |
 | Running-app indicators in the panel | **Needs integration** (window-management protocol) |

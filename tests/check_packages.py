@@ -32,7 +32,9 @@ def main(config: str, build_script: str, catalog: str = "") -> int:
             for line in handle:
                 line = line.strip()
                 if line and not line.startswith("#"):
-                    wanted |= set(line.split("|")[3].split())
+                    fields = line.split("|")
+                    if fields[3] == "rpm":
+                        wanted |= set(fields[4].split())
 
     result = subprocess.run(
         ["dnf", "-q", "repoquery", *repos,

@@ -118,11 +118,12 @@ def people():
 
 def user(args) -> int:
     admin = "--admin" in args
-    args = [value for value in args if value != "--admin"]
-    if args == ["list"] and not admin:
+    from_stdin = "--password-stdin" in args
+    args = [value for value in args if value not in ("--admin", "--password-stdin")]
+    if args == ["list"] and not admin and not from_stdin:
         print("\n".join(people()))
         return 0
-    if len(args) != 2 or args[0] not in ("add", "remove") or (admin and args[0] != "add"):
+    if len(args) != 2 or args[0] not in ("add", "remove") or ((admin or from_stdin) and args[0] != "add"):
         print(HELP, end="", file=sys.stderr)
         return 2
     action, name = args
@@ -147,6 +148,14 @@ def user(args) -> int:
     status = subprocess.call(command + [name])
     if status != 0:
         return status
+    if from_stdin:
+        # One line on standard input; used by scripts and tests.
+        password = sys.stdin.readline().rstrip("\n")
+        if not password:
+            print(f"vylo: no password given; the account {name} stays locked", file=sys.stderr)
+            return 1
+        done = subprocess.run(["sudo", "chpasswd"], input=f"{name}:{password}\n", text=True)
+        return done.returncode
     print(f"Choose a password for {name}.")
     status = subprocess.call(["sudo", "passwd", name])
     if status != 0:

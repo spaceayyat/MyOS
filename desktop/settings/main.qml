@@ -498,6 +498,7 @@ ApplicationWindow {
                         { label: "Bluetooth", hint: "Pair headphones and more", run: "blueman-manager" },
                         { label: "Displays", hint: "Resolution and scaling", run: "wdisplays" },
                         { label: "Printers", hint: "Add and manage printers", run: "system-config-printer" },
+                        { label: "Get apps", hint: "Steam, Spotify, Discord and more in one go", run: "vylo-shell --apps" },
                         { label: "Software", hint: "Install and update apps", run: "gnome-software" },
                         { label: "Disks", hint: "Drives and partitions", run: "gnome-disks" },
                         { label: "Firewall", hint: "What may reach this computer", run: "firewall-config" },

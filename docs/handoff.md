@@ -1,5 +1,12 @@
 # Handoff
 
+> **Update 2026-12-05.** Since the note below: notch with controls menu, clock
+> colour, folding widgets, corner/dock looks, launcher quick answers, kitty-based
+> `vylo-terminal`, and "Get apps" (`vylo-apps`, catalogue in
+> `image/config/rootfs/usr/share/vylo/apps.catalog`, Fedora and Flathub, checked
+> by CI). The repo is now `spaceayyat/VYLO-OS`. `vylo` is ahead of `main`; merge
+> only with the owner's say-so.
+>
 > **Update 2026-12-04.** `vylo` is the working branch (58+ commits ahead of
 > `main`). Last full build passed: run 46268066908, all boot and install tests.
 > No release exists: pushing tags is refused from the build workspace, so the

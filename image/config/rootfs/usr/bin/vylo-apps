@@ -1,32 +1,38 @@
 #!/bin/sh
 # vylo-apps: install a chosen set of apps in one go.
-#   vylo-apps list            show the catalogue (id, name, group)
+#   vylo-apps list            show the catalogue (id|name|group|source)
 #   vylo-apps install ID...   install those apps, nothing else
 # Only ids from the catalogue are accepted, so nothing typed here reaches the
-# package manager as a package name. Meant to be run in the VYLO terminal.
+# package manager as a package or application name. Fedora packages go in one
+# dnf transaction; Flathub apps in one flatpak transaction. Meant to be run in
+# the VYLO terminal.
 catalog="${VYLO_APPS_CATALOG:-/usr/share/vylo/apps.catalog}"
 
 entries() { grep -v -e '^#' -e '^[[:space:]]*$' "${catalog}"; }
-
+find_entry() { entries | awk -F'|' -v id="$1" '$1 == id { print; exit }'; }
 colour() { if [ -t 1 ]; then printf '\033[%sm%s\033[0m' "$1" "$2"; else printf '%s' "$2"; fi; }
 
 case "${1:-}" in
 list)
-  entries | while IFS='|' read -r id name group _; do printf '%s|%s|%s\n' "${id}" "${name}" "${group}"; done
+  entries | while IFS='|' read -r id name group source _; do printf '%s|%s|%s|%s\n' "${id}" "${name}" "${group}" "${source}"; done
   ;;
 install)
   shift
   [ "$#" -gt 0 ] || { echo "vylo-apps: no apps chosen" >&2; exit 2; }
-  packages=""
+  rpms=""
+  flatpaks=""
   names=""
   for id in "$@"; do
-    line="$(entries | awk -F'|' -v id="${id}" '$1 == id { print; exit }')"
+    line="$(find_entry "${id}")"
     [ -n "${line}" ] || { echo "vylo-apps: unknown app: ${id}" >&2; exit 2; }
-    name="$(printf '%s' "${line}" | cut -d'|' -f2)"
-    pkgs="$(printf '%s' "${line}" | cut -d'|' -f4)"
-    names="${names}${name}
+    names="${names}$(printf '%s' "${line}" | cut -d'|' -f2)
 "
-    packages="${packages} ${pkgs}"
+    target="$(printf '%s' "${line}" | cut -d'|' -f5)"
+    case "$(printf '%s' "${line}" | cut -d'|' -f4)" in
+    rpm) rpms="${rpms} ${target}" ;;
+    flatpak) flatpaks="${flatpaks} ${target}" ;;
+    *) echo "vylo-apps: bad catalogue entry: ${id}" >&2; exit 2 ;;
+    esac
   done
   total="$(printf '%s' "${names}" | grep -c .)"
   colour '1;36' "VYLO apps"; printf ': installing %s app(s)\n\n' "${total}"
@@ -34,15 +40,30 @@ install)
   printf '\n'
   sudo=""
   [ "$(id -u)" -eq 0 ] || sudo="sudo"
-  # shellcheck disable=SC2086  # the list is made of catalogue entries only
-  if ${sudo} dnf install -y --skip-unavailable ${packages}; then status=0; else status=1; fi
+  status=0
+  if [ -n "${rpms}" ]; then
+    colour '1' "Fedora packages"; printf '\n'
+    # shellcheck disable=SC2086  # the list is made of catalogue entries only
+    ${sudo} dnf install -y --skip-unavailable ${rpms} || status=1
+  fi
+  if [ -n "${flatpaks}" ]; then
+    printf '\n'; colour '1' "Flathub apps"; printf '\n'
+    ${sudo} flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || status=1
+    # shellcheck disable=SC2086
+    ${sudo} flatpak install --system --noninteractive -y flathub ${flatpaks} || status=1
+  fi
   printf '\n'
   done_count=0
   for id in "$@"; do
-    line="$(entries | awk -F'|' -v id="${id}" '$1 == id { print; exit }')"
+    line="$(find_entry "${id}")"
     name="$(printf '%s' "${line}" | cut -d'|' -f2)"
-    first="$(printf '%s' "${line}" | cut -d'|' -f4 | cut -d' ' -f1)"
-    if rpm -q "${first}" >/dev/null 2>&1; then
+    target="$(printf '%s' "${line}" | cut -d'|' -f5 | cut -d' ' -f1)"
+    if [ "$(printf '%s' "${line}" | cut -d'|' -f4)" = flatpak ]; then
+      flatpak info "${target}" >/dev/null 2>&1; found=$?
+    else
+      rpm -q "${target}" >/dev/null 2>&1; found=$?
+    fi
+    if [ "${found}" -eq 0 ]; then
       colour '1;32' "  [ok]   "; printf '%s\n' "${name}"; done_count=$((done_count + 1))
     else
       colour '1;31' "  [fail] "; printf '%s was not installed\n' "${name}"; status=1

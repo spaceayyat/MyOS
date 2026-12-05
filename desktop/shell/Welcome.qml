@@ -8,8 +8,8 @@ Window {
     objectName: "welcome"
     title: "Welcome to VYLO"
     readonly property bool apps: Shell.appsPage
-    width: apps ? 620 : 520
-    height: apps ? 600 : 400
+    width: apps ? 640 : 520
+    height: apps ? 660 : 400
     color: "transparent"
     visible: Shell.welcomeOpen
 
@@ -28,6 +28,13 @@ Window {
     property var picked: ({})
     property int pickedCount: 0
     readonly property var catalog: Sys.appCatalog()
+    // The catalogue's groups in the order they first appear.
+    readonly property var groups: {
+        var seen = []
+        for (var i = 0; i < catalog.length; ++i)
+            if (seen.indexOf(catalog[i].group) < 0) seen.push(catalog[i].group)
+        return seen
+    }
     function toggleApp(id) {
         var next = Object.assign({}, picked)
         if (next[id]) delete next[id]; else next[id] = true
@@ -88,19 +95,36 @@ Window {
             }
             Text {
                 x: 36; y: 64; width: parent.width - 72; wrapMode: Text.WordWrap
-                text: "Tick what you want. Everything installs in one go from the Fedora repositories, so you need an internet connection and your password."
+                text: "Tick what you want. It all installs in one go, from the Fedora repositories and Flathub, so you need an internet connection and your password."
                 font.family: th.fontUi; font.pixelSize: th.textBody; color: th.textMuted
             }
-            Flow {
-                x: 36; y: 118; width: parent.width - 72
-                spacing: 8
-                Repeater {
-                    model: win.catalog
-                    delegate: Rectangle {
+            Flickable {
+                x: 36; y: 112; width: parent.width - 72; height: parent.height - 112 - 92
+                clip: true
+                contentHeight: groupsColumn.implicitHeight
+                boundsBehavior: Flickable.StopAtBounds
+                Column {
+                    id: groupsColumn
+                    width: parent.width
+                    spacing: 12
+                    Repeater {
+                        model: win.groups
+                        delegate: Column {
+                            id: groupBlock
+                            required property string modelData
+                            width: groupsColumn.width
+                            spacing: 6
+                            Text { text: groupBlock.modelData; font.family: th.fontHead; font.pixelSize: th.textBody; font.weight: Font.DemiBold; color: th.textMuted }
+                            Flow {
+                                width: parent.width
+                                spacing: 8
+                                Repeater {
+                                    model: win.catalog.filter(function (a) { return a.group === groupBlock.modelData })
+                                    delegate: Rectangle {
                         id: entry
                         required property var modelData
                         readonly property bool on: win.picked[modelData.id] === true
-                        width: (parent.width - 16) / 3; height: 52; radius: th.radiusSmall + 2
+                        width: (parent.width - 16) / 3; height: 48; radius: th.radiusSmall + 2
                         color: on ? th.accentSoft : (entryArea.containsMouse ? th.hover : th.cardAlt)
                         border.width: on ? 2 : 1; border.color: on ? th.accent : th.border
                         Rectangle {
@@ -114,9 +138,13 @@ Window {
                             x: 44; anchors.verticalCenter: parent.verticalCenter
                             width: parent.width - 52
                             Text { width: parent.width; elide: Text.ElideRight; text: entry.modelData.name; font.family: th.fontUi; font.pixelSize: th.textBody; font.weight: Font.DemiBold; color: th.text }
-                            Text { text: entry.modelData.group; font.family: th.fontUi; font.pixelSize: th.textSmall; color: th.textMuted }
+                            Text { text: entry.modelData.source === "flatpak" ? "Flathub" : "Fedora"; font.family: th.fontUi; font.pixelSize: th.textSmall; color: th.textMuted }
                         }
                         MouseArea { id: entryArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.toggleApp(entry.modelData.id) }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }

@@ -191,6 +191,7 @@
     <package name="google-noto-color-emoji-fonts"/>
     <package name="xdg-user-dirs"/>
     <package name="flatpak"/>
+    <package name="openssl"/>
 
     <!-- Default browser (third-party repository, see above) -->
     <package name="helium-bin"/>

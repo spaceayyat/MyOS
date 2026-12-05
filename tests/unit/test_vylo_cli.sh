@@ -32,6 +32,17 @@ check "people can be listed" "${vylo}" user list
 check "a bad user name is refused" refuses "${vylo}" user add 'Bad Name'
 check "an option cannot pose as a name" refuses "${vylo}" user add --help
 check "your own account is not removed" refuses "${vylo}" user remove "$(id -un)"
+# Making a person: a stand-in sudo records what would run and keeps the password line.
+mkdir -p "${work}/fakebin"
+printf '#!/bin/sh\necho "$*" >>%s/sudo.log\n[ "$1" = chpasswd ] && cat >%s/chpasswd.in\nexit 0\n' "${work}" "${work}" >"${work}/fakebin/sudo"
+chmod +x "${work}/fakebin/sudo"
+printf 'secret1\n' | PATH="${work}/fakebin:${PATH}" "${vylo}" user add friend --admin --password-stdin >/dev/null 2>&1
+check "add makes the account with a home" grep -qx 'useradd --create-home --groups wheel friend' "${work}/sudo.log"
+check "the password reaches chpasswd" grep -qx 'friend:secret1' "${work}/chpasswd.in"
+: >"${work}/sudo.log"
+check "an empty password leaves it locked" bash -c "printf '\n' | PATH='${work}/fakebin:${PATH}' '${vylo}' user add pal --password-stdin; [ \$? -eq 1 ]"
+check "stdin password only works with add" refuses "${vylo}" user remove friend --password-stdin
+check "a hostile name never reaches sudo" bash -c "printf 'x\n' | PATH='${work}/fakebin:${PATH}' '${vylo}' user add 'a;reboot' --password-stdin; ! grep -q reboot '${work}/sudo.log'"
 check "a bad keyboard layout is refused" refuses "${vylo}" keyboard '../fr'
 check "an unknown command fails" refuses "${vylo}" explode
 

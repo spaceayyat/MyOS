@@ -23,6 +23,13 @@ VYLO edition with its own Qt 6 / QML desktop, on the `vylo` branch.
 - vylo-terminal: a kitty terminal that follows the desktop theme and accent colour (foot stays as a fallback). "Get apps" (first-start window, or type "get apps" in search) installs a ticked list of Fedora apps in one go.
 - Click the notch for volume, brightness, night light, keep awake, quiet mode, search and power buttons (restart, shut down and log out ask twice).
 - A notch at the top of the screen shows the time and opens search (switch it off in Settings); the clock colour is yours to choose; the widget column folds away to a small tab.
+- App ecosystem: "Get apps" with 33 apps from Fedora and Flathub, including Steam,
+  Lutris, Heroic, Bottles, ProtonUp-Qt, GameMode, MangoHud, Spotify, VLC, Discord,
+  Telegram, Signal, Obsidian, Bitwarden and Visual Studio Code. `vylo-apps` installs only
+  catalogue entries; Flatpak apps show in the launcher. CI checks every package
+  and Flathub id.
+- `vylo user add --password-stdin` for scripts; the VM test now makes, checks and
+  removes an administrator with the real command.
 - Constellation answers sums and unit conversions ("12*(3+4)", "5 km in mi") and changes settings by name ("dark", "night light", "accent rose").
 - Looks: choose round, soft or sharp corners, a small, medium or large dock, and a 12- or 24-hour clock in Settings. The top bar and dock are flatter and quieter.
 - Keep awake in the quick settings: stops the automatic screen lock until you switch it off (manual lock and lock before sleep still work).
