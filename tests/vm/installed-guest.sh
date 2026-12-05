@@ -122,10 +122,14 @@ if [[ "${edition}" == vylo ]]; then
   # really is the one given, see them listed, then remove them.
   user_flow() {
     echo "friend0pass1" | vylo user add friend2 --admin --password-stdin || return 1
-    local hash salt
+    local hash
     hash="$(getent shadow friend2 | cut -d: -f2)"
-    salt="$(echo "${hash}" | cut -d'$' -f3)"
-    [[ "$(openssl passwd -6 -salt "${salt}" friend0pass1)" == "${hash}" ]] || { echo "password does not match"; return 1; }
+    # Hash the password the way the system does (libcrypt, any scheme) and compare.
+    python3 -c 'import ctypes, sys
+lib = ctypes.CDLL("libcrypt.so.2")
+lib.crypt.restype = ctypes.c_char_p
+sys.exit(0 if lib.crypt(b"friend0pass1", sys.argv[1].encode()) == sys.argv[1].encode() else 1)' "${hash}" \
+      || { echo "password does not match (${hash:0:4})"; return 1; }
     [[ -d /home/friend2 ]] || { echo "no home folder"; return 1; }
     id -nG friend2 | grep -qw wheel || { echo "not an administrator"; return 1; }
     vylo user list | grep -qx friend2 || { echo "not listed"; return 1; }
