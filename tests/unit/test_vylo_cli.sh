@@ -34,6 +34,7 @@ check "an option cannot pose as a name" refuses "${vylo}" user add --help
 check "your own account is not removed" refuses "${vylo}" user remove "$(id -un)"
 # Making a person: a stand-in sudo records what would run and keeps the password line.
 mkdir -p "${work}/fakebin"
+# shellcheck disable=SC2016  # the fake sudo is a script; its $ must stay literal
 printf '#!/bin/sh\necho "$*" >>%s/sudo.log\n[ "$1" = chpasswd ] && cat >%s/chpasswd.in\nexit 0\n' "${work}" "${work}" >"${work}/fakebin/sudo"
 chmod +x "${work}/fakebin/sudo"
 printf 'secret1\n' | PATH="${work}/fakebin:${PATH}" "${vylo}" user add friend --admin --password-stdin >/dev/null 2>&1
