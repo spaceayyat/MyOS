@@ -28,6 +28,7 @@ VYLO edition with its own Qt 6 / QML desktop, on the `vylo` branch.
   Telegram, Signal, Obsidian, Bitwarden and Visual Studio Code. `vylo-apps` installs only
   catalogue entries; Flatpak apps show in the launcher. CI checks every package
   and Flathub id.
+- Fixed: two `vylo` commands at once could crash or lose a setting (they shared one temporary file). They now take a lock and use their own temporary file; a unit test runs 40 at once and fails on the old code.
 - `vylo user add --password-stdin` for scripts; the VM test now makes, checks and
   removes an administrator with the real command.
 - Constellation answers sums and unit conversions ("12*(3+4)", "5 km in mi") and changes settings by name ("dark", "night light", "accent rose").

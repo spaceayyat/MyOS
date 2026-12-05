@@ -32,6 +32,15 @@ check "people can be listed" "${vylo}" user list
 check "a bad user name is refused" refuses "${vylo}" user add 'Bad Name'
 check "an option cannot pose as a name" refuses "${vylo}" user add --help
 check "your own account is not removed" refuses "${vylo}" user remove "$(id -un)"
+# Many commands at once must neither tear the file nor lose other settings.
+printf '[appearance]\ntheme=dark\n\n[prefs]\nkeepAwake=true\n' >"${conf}"
+for i in $(seq 1 40); do
+  if [ $((i % 2)) -eq 0 ]; then "${vylo}" accent rose >/dev/null & else "${vylo}" accent cyan >/dev/null & fi
+done
+wait
+check "the file still parses after 40 parallel writes" python3 -I -c "import configparser,sys; c=configparser.RawConfigParser(); c.read(sys.argv[1]); assert c.get('prefs','accent') in ('rose','cyan')" "${conf}"
+check "other settings survive parallel writes" grep -qx keepAwake=true "${conf}"
+check "no stray temporary files are left" bash -c "[ -z \"\$(ls '${work}/vylo' | grep -v -e '^vylo.conf\$' -e '^vylo.conf.lock\$')\" ]"
 # Making a person: a stand-in sudo records what would run and keeps the password line.
 mkdir -p "${work}/fakebin"
 # shellcheck disable=SC2016  # the fake sudo is a script; its $ must stay literal

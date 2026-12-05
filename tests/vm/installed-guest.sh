@@ -145,18 +145,21 @@ sys.exit(0 if lib.crypt(b"friend0pass1", sys.argv[1].encode()) == sys.argv[1].en
   }
   # Saves the switch the way Settings does: by replacing the config file.
   pref_set() { # pref_set <key> <value>
-    as_tester python3 -c 'import configparser, os, pathlib, sys
+    as_tester python3 -c 'import configparser, fcntl, os, pathlib, sys, tempfile
 path = pathlib.Path.home() / ".config/vylo/vylo.conf"
 path.parent.mkdir(parents=True, exist_ok=True)
-conf = configparser.ConfigParser(interpolation=None)
-conf.optionxform = str
-conf.read(path)
-if not conf.has_section("prefs"):
-    conf.add_section("prefs")
-conf.set("prefs", sys.argv[1], sys.argv[2])
-with open(f"{path}.new", "w") as out:
-    conf.write(out, space_around_delimiters=False)
-os.replace(f"{path}.new", path)' "$1" "$2"
+with open(f"{path}.lock", "w") as lock:
+    fcntl.flock(lock, fcntl.LOCK_EX)  # one writer at a time, like QSettings does
+    conf = configparser.ConfigParser(interpolation=None)
+    conf.optionxform = str
+    conf.read(path)
+    if not conf.has_section("prefs"):
+        conf.add_section("prefs")
+    conf.set("prefs", sys.argv[1], sys.argv[2])
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix="vylo.conf.")
+    with os.fdopen(fd, "w") as out:
+        conf.write(out, space_around_delimiters=False)
+    os.replace(tmp, path)' "$1" "$2"
   }
   check pip-installed rpm -q vylo-pip
   check pip-off bash -c '! pgrep -x vylo-pip && echo "not running"'
@@ -216,7 +219,9 @@ os.replace(f"{path}.new", path)' "$1" "$2"
 c = configparser.ConfigParser(interpolation=None); c.optionxform = str
 c.read(pathlib.Path.home() / ".config/vylo/vylo.conf")
 assert c.get("prefs", "stressDone") == "true"
-print(len(c.options("prefs")), "settings, file valid")'
+n = sum(1 for o in c.options("prefs") if o.startswith("stress") and o != "stressDone")
+assert n == 120, f"{n} of 120 settings survived"
+print(n, "of 120 settings survived, file valid")'
   }
   check stress-pref-storm stress_prefs
   stress_procs() { # many short processes at once, as a busy session would

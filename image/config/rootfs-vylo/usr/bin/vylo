@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """vylo: look after your VYLO desktop from a terminal."""
 import configparser
+import contextlib
+import fcntl
 import os
+import tempfile
 import pathlib
 import pwd
 import re
@@ -51,21 +54,36 @@ def load() -> configparser.RawConfigParser:
     return settings
 
 
+@contextlib.contextmanager
+def locked():
+    """One writer at a time, so two `vylo` commands cannot lose each other's change."""
+    path = config_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path.with_name(path.name + ".lock"), "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
 def save(settings: configparser.RawConfigParser) -> None:
     """Replace the file in one step; the running desktop notices the change."""
     path = config_path()
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(path.name + ".new")
-    with open(temporary, "w", encoding="utf-8") as handle:
+    descriptor, temporary = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".")
+    with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
         settings.write(handle, space_around_delimiters=False)
     os.replace(temporary, path)
 
 
 def preference(section: str, key: str, default: str, choices, args) -> int:
-    settings = load()
     if not args:
-        print(settings.get(section, key, fallback=default))
+        print(load().get(section, key, fallback=default))
         return 0
+    with locked():
+        return set_preference(section, key, choices, args)
+
+
+def set_preference(section: str, key: str, choices, args) -> int:
+    settings = load()
     value = args[0].lower()
     if len(args) != 1 or value not in choices:
         print(f"vylo: choose one of: {', '.join(choices)}", file=sys.stderr)
